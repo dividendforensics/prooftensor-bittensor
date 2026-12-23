@@ -117,7 +117,7 @@ def _capture_chapter_frames(base_url: str, frames_dir: Path) -> dict[str, Path]:
         out["ch1_intro"] = p1
 
         # ch2_lab: run commit-reveal round & scroll slightly to show results
-        page.get_by_role("button", { name: "Run Commit-Reveal Round" }).click()
+        page.get_by_role("button", name="Run Commit-Reveal Round").click()
         page.wait_for_timeout(700)
         page.evaluate("window.scrollTo(0, 420)")
         page.wait_for_timeout(300)
@@ -127,7 +127,7 @@ def _capture_chapter_frames(base_url: str, frames_dir: Path) -> dict[str, Path]:
 
         # ch3_z3: proofs tab
         page.evaluate("window.scrollTo(0, 0)")
-        page.get_by_role("button", { name: "2. Z3 Incentive Proofs (6/6)" }).click()
+        page.get_by_role("button", name="2. Z3 Incentive Proofs (6/6)").click()
         page.wait_for_timeout(500)
         page.evaluate("window.scrollTo(0, 380)")
         page.wait_for_timeout(200)
@@ -137,7 +137,7 @@ def _capture_chapter_frames(base_url: str, frames_dir: Path) -> dict[str, Path]:
 
         # ch4_redteam: yuma tab
         page.evaluate("window.scrollTo(0, 0)")
-        page.get_by_role("button", { name: "3. Yuma v2 + Red-Team Bench" }).click()
+        page.get_by_role("button", name="3. Yuma v2 + Red-Team Bench").click()
         page.wait_for_timeout(500)
         page.evaluate("window.scrollTo(0, 380)")
         page.wait_for_timeout(200)
@@ -147,7 +147,7 @@ def _capture_chapter_frames(base_url: str, frames_dir: Path) -> dict[str, Path]:
 
         # ch5_rpc: testnet tab
         page.evaluate("window.scrollTo(0, 0)")
-        page.get_by_role("button", { name: "4. Live RPC & Testnet Gate" }).click()
+        page.get_by_role("button", name="4. Live RPC & Testnet Gate").click()
         page.wait_for_timeout(500)
         page.evaluate("window.scrollTo(0, 380)")
         page.wait_for_timeout(200)
@@ -174,7 +174,8 @@ def main() -> None:
     durations: dict[str, float] = {}
     for cid, _, text, _ in CHAPTERS:
         mp3 = WORK / f"{cid}.mp3"
-        asyncio.run(_synth_tts(text, mp3))
+        if not mp3.exists() or mp3.stat().st_size == 0:
+            asyncio.run(_synth_tts(text, mp3))
         audio_files[cid] = mp3
         durations[cid] = _ffprobe_duration(mp3) + 0.45
 
