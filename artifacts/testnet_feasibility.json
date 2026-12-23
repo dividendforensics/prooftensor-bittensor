@@ -1,0 +1,44 @@
+{
+  "gate_status": "READY_FOR_FREE_TEST_TAO_CLAIM",
+  "testnet_owner_ss58_public": "5GBjP6T8Dd3PrBwSAjy7mR4BkiPyeeEuuBMypAiX6cSJVStq",
+  "recommended_test_tao_request": 5.0,
+  "mainnet": {
+    "network": "mainnet",
+    "rpc": "https://entrypoint-finney.opentensor.ai:443",
+    "ws": "wss://entrypoint-finney.opentensor.ai:443",
+    "block": 9785695,
+    "spec": "node-subtensor@602",
+    "peers": 130,
+    "syncing": false,
+    "total_networks": 143,
+    "network_min_lock_cost_rao": 1000000000,
+    "network_min_lock_cost_tao": 1.0,
+    "network_last_lock_cost_rao": 184414538923,
+    "network_last_lock_cost_tao": 184.4145,
+    "network_rate_limit_blocks": 10800,
+    "total_issuance_tao": 11861777.56
+  },
+  "testnet": {
+    "network": "testnet",
+    "rpc": "https://test.finney.opentensor.ai:443",
+    "ws": "wss://test.finney.opentensor.ai:443",
+    "block": 8724047,
+    "spec": "node-subtensor@602",
+    "peers": 20,
+    "syncing": false,
+    "total_networks": 766,
+    "network_min_lock_cost_rao": 1000000000,
+    "network_min_lock_cost_tao": 1.0,
+    "network_last_lock_cost_rao": 1000000000,
+    "network_last_lock_cost_tao": 1.0,
+    "network_rate_limit_blocks": 720,
+    "total_issuance_tao": 18815631.18
+  },
+  "win_py313_note": "Pure-Python xxhash64/twox128 Substrate RPC verified live on both networks. scripts/deploy_testnet_subnet.mjs uses @polkadot/api for registerNetwork + setWeights.",
+  "faucet_channels": [
+    "Bittensor Discord (#rao / testnet): https://discord.gg/bittensor",
+    "HackQuest Community Telegram: https://t.me/+duYu3Ym-dNIwMzFl",
+    "Taoswap Testnet Faucet: https://taoswap.org"
+  ],
+  "fallback_plan": "If free Test TAO (minimum 1.0 Test TAO lock cost) is not claimed within 48h, pivot cleanly to Track 2 (Developer Tools & Infrastructure, $1,500 1st USDC, zero NetUID required)."
+}

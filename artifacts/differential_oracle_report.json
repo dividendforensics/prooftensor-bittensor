@@ -1,0 +1,7 @@
+{
+  "oracle": "Python (prooftensor/yuma_engine.py) === TypeScript (web/src/yumaEngine.ts)",
+  "differential_cases": 200,
+  "mismatches": 0,
+  "fast_check_runs": 200,
+  "status": "EXACT_MATCH"
+}

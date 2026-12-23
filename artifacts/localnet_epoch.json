@@ -1,0 +1,106 @@
+{
+  "miners": [
+    "honest",
+    "lazy_fake",
+    "replay"
+  ],
+  "rounds": 5,
+  "totals": [
+    4.8089,
+    0.0,
+    0.0
+  ],
+  "weights_u16": [
+    65535,
+    0,
+    0
+  ],
+  "incentives": [
+    409994,
+    0,
+    0
+  ],
+  "conservation_ok": true,
+  "round_logs": [
+    {
+      "round": 0,
+      "family": "amm_drain",
+      "challenge_id": "pt-amm_-a19454f95b6f0877",
+      "expected": "UNSAT",
+      "scores": [
+        0.9648,
+        0.0,
+        0.0
+      ],
+      "verdicts": [
+        "UNSAT_VERIFIED",
+        "INVALID_UNSAT_DIGEST",
+        "ASSERTION_FAILED:0"
+      ]
+    },
+    {
+      "round": 1,
+      "family": "vault_inflation",
+      "challenge_id": "pt-vaul-48332f535b7bfdbe",
+      "expected": "SAT",
+      "scores": [
+        0.9579,
+        0.0,
+        0.0
+      ],
+      "verdicts": [
+        "WITNESS_VERIFIED",
+        "INVALID_UNSAT_DIGEST",
+        "MISSING_VARS:donation,deposit,shares"
+      ]
+    },
+    {
+      "round": 2,
+      "family": "reentrancy_guard",
+      "challenge_id": "pt-reen-6617368cdd4a5686",
+      "expected": "UNSAT",
+      "scores": [
+        0.9657,
+        0.0,
+        0.0
+      ],
+      "verdicts": [
+        "UNSAT_VERIFIED",
+        "INVALID_UNSAT_DIGEST",
+        "MISSING_VARS:bal0,w1,w2,bal_after1"
+      ]
+    },
+    {
+      "round": 3,
+      "family": "yuma_fixed_point",
+      "challenge_id": "pt-yuma-197088f030c9e6a1",
+      "expected": "SAT",
+      "scores": [
+        0.9546,
+        0.0,
+        0.0
+      ],
+      "verdicts": [
+        "WITNESS_VERIFIED",
+        "INVALID_UNSAT_DIGEST",
+        "MISSING_VARS:w1,w2,w3,p1,p2,p3"
+      ]
+    },
+    {
+      "round": 4,
+      "family": "modular_arith",
+      "challenge_id": "pt-modu-ea877f9fee1d0c1c",
+      "expected": "UNSAT",
+      "scores": [
+        0.9659,
+        0.0,
+        0.0
+      ],
+      "verdicts": [
+        "UNSAT_VERIFIED",
+        "INVALID_UNSAT_DIGEST",
+        "MISSING_VARS:a,b,s"
+      ]
+    }
+  ]
+}

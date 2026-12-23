@@ -1,0 +1,69 @@
+{
+  "suite": "ProofTensor Bounded-Model Z3 SMT Incentive Proofs",
+  "threat_model_scope": "Proves safety within stated formal assumptions (ideal SHA-256 binding, integer floor division, p=1.25 convex share, cartel stake < kappa=32767/65535, commit_reveal_lag >= 1). Does NOT claim immunity to >= 50% stake takeover.",
+  "total": 6,
+  "passed": 6,
+  "all_proved": true,
+  "certificates": [
+    {
+      "id": "T1_EMISSION_CONSERVATION",
+      "title": "U16F16 Emission Conservation & Non-Negativity",
+      "assumptions": "Integer floor division, ms=vs=26869, normalized weights sum <= 65535, E <= 1e12.",
+      "property_negated": "sum(incentives) + sum(dividends) > E OR any payout < 0",
+      "result": "UNSAT",
+      "proved": true,
+      "time_ms": 5199.05,
+      "detail": "Proved sum(incentives)+sum(dividends) <= E and all payouts >= 0 for E in [0, 1e12]."
+    },
+    {
+      "id": "T2_COMMIT_REVEAL_BINDING",
+      "title": "Commit-Reveal Hotkey Binding (No Front-Running / Stealing)",
+      "assumptions": "Length-prefixed SHA-256 modeled as injective binding oracle; distinct hotkeys.",
+      "property_negated": "Exists atk_hk != honest_hk opening the same commitment digest",
+      "result": "UNSAT",
+      "proved": true,
+      "time_ms": 288.31,
+      "detail": "Proved distinct hotkey cannot open another miner's commitment (under ideal SHA-256 binding)."
+    },
+    {
+      "id": "T3_SYBIL_NON_PROFITABILITY",
+      "title": "Bounded Sybil Splitting Non-Profitability (p=1.25, k in {2,3,4})",
+      "assumptions": "Divisible work/proof share r in (0,1] split equally across k UIDs; convex exponent p=5/4; c_reg >= 0.",
+      "property_negated": "Sybil total gross reward >= consolidated single-UID reward",
+      "result": "UNSAT",
+      "proved": true,
+      "time_ms": 21.12,
+      "detail": "Proved for p=1.25 & k in {2,3,4}: (Sybil_gross)^4 = r^5/k < r^5 = (Single_gross)^4 even at c_reg=0."
+    },
+    {
+      "id": "T4_WEIGHT_COPY_DISADVANTAGE",
+      "title": "Weight-Copying Bond Disadvantage (Liquid Alpha + Commit-Reveal Lag)",
+      "assumptions": "Equal initial stake & bond b0 < b_inst; commit_reveal_lag >= 1 caps copier alignment <= 0.50.",
+      "property_negated": "Copy-validator bond B_c >= Honest validator bond B_h",
+      "result": "UNSAT",
+      "proved": true,
+      "time_ms": 32.05,
+      "detail": "Proved stale weight-copier (alpha_c <= 0.50) strictly trails aligned honest validator (alpha_h=0.90) on bond growth."
+    },
+    {
+      "id": "T5_CARTEL_THRESHOLD_EXACT",
+      "title": "Exact Cartel Clipping Threshold (Sub-kappa Immunity)",
+      "assumptions": "Honest stake votes 0 for invalid/attacker miner; kappa = 32767/65535. Explicitly assumes cartel stake < kappa.",
+      "property_negated": "Cartel stake < kappa achieves consensus > 0 for attacker miner",
+      "result": "UNSAT",
+      "proved": true,
+      "time_ms": 39.58,
+      "detail": "Exact threshold: cartel stake s_cartel < kappa (32767/65535) CANNOT inflate consensus above 0. (Cartels >= kappa CAN.)"
+    },
+    {
+      "id": "T6_VERIFIER_SOUNDNESS_GATE",
+      "title": "Verifier Binary Soundness Gate (Zero Score for Invalid Proofs)",
+      "assumptions": "Verifier checks commit_ok AND not_replay AND independent proof/witness check before scoring.",
+      "property_negated": "Invalid submission (failing any gate) achieves score > 0",
+      "result": "UNSAT",
+      "proved": true,
+      "time_ms": 4.91,
+      "detail": "Proved invalid commitment, replay, or failing witness/UNSAT check ALWAYS yields score == 0.0."
+    }
+  ]
+}
