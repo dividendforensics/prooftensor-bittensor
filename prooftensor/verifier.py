@@ -4,20 +4,22 @@
 # Independent deterministic verifier for ProofTensor.
 #
 # HONEST SOUNDNESS MODEL:
-# - SAT responses: concrete witness is independently substituted into the raw SMT-LIB2
-#   assertions (never trusting the miner's solver status or extra claims).
-# - UNSAT responses: miners must submit (1) a strict minimal `unsat_core_indices` list
-#   that excludes shuffled decoy assertions, (2) a Z3 proof-tree S-expression (`proof_sexpr`)
-#   binding every claimed `pt_a{i}` assertion label to `false`, and (3) a SHA-256
-#   certificate digest bound to `(challenge_id, unsat_core_indices, proof_sexpr)` rather
-#   than the raw challenge text. The validator verifies structural proof integrity and
-#   re-checks ONLY the minimal core subset in a fresh tightly bounded Z3 Solver.
-#   (For production mainnet scale, this slot can swap to an external Alethe/carcara checker.)
+# - SAT responses: concrete witness is independently substituted into ALL SMT assertions
+#   mentioning declared core variables (never trusting miner status claims).
+# - UNSAT responses: NO fake proof-tree string inspection is performed. Instead, miners must
+#   submit an IRREDUCIBLE MINIMAL `unsat_core_indices` subset bound by SHA-256 V3 digest.
+#   The validator independently verifies:
+#     (1) The submitted core subset is genuinely UNSAT in a fresh Z3 solver.
+#     (2) TRUE deletion-based minimality: removing ANY single index from `unsat_core_indices`
+#         makes the remaining subset SAT (so bloated/decoy cores are strictly rejected).
+#   Note: Full standalone deductive proof-kernel verification (e.g., Alethe + carcara) is
+#   explicitly marked as future mainnet work rather than faked with string checks.
+# - Sybil resistance (single-winner per challenge): `settle_round_single_winner` awards the
+#   round strictly to ONE valid submission (lowest validator-measured latency, deterministic
+#   tie-break), and `verify_submission` locks `winner:{challenge_id}` when `used_commitments`
+#   is supplied so cloning one solution across k hotkeys never increases reward share.
 # - Latency tie-break uses strictly `validator_measured_ms` (wall-clock measured by the
-#   validator around the miner commit round-trip). Miner-reported `solve_ms` is NEVER read.
-# - Commit-reveal binding is verified strictly before scoring.
-# - Reward share uses CONVEX power (p > 1) minus per-UID registration burn so Sybil
-#   splitting across k UIDs is strictly unprofitable.
+#   validator around the commit round-trip). `proof_sexpr` is ignored and yields zero bonus.
 
 from __future__ import annotations
 
@@ -25,18 +27,14 @@ import hashlib
 import hmac
 import json
 import math
-import re
 import time
 from dataclasses import dataclass
+from typing import Any
 
 import z3
 from z3.z3util import get_vars
 
-from prooftensor.protocol import ChallengeBundle, _lp, canonical_payload, verify_commitment
-
-_MAX_PROOF_BYTES = 512_000
-_Z3_PROOF_RULE_TOKENS = ("asserted", "mp", "unit-resolution", "th-lemma", "rewrite", "monotonicity")
-_FALSE_TOKEN_RE = re.compile(r"\bfalse\b")
+from prooftensor.protocol import ChallengeBundle, _lp, verify_commitment
 
 
 @dataclass(frozen=True)
@@ -64,46 +62,20 @@ class VerificationResult:
 def compute_unsat_certificate_digest(
     challenge_id: str,
     unsat_core_indices: list[int],
-    proof_sexpr: str,
+    proof_sexpr: str = "",  # deprecated & intentionally ignored; retained for API compatibility
 ) -> str:
-    """Deterministic SHA-256 digest binding a miner's UNSAT core + Z3 proof tree."""
+    """Deterministic SHA-256 digest binding `(challenge_id, sorted(unsat_core_indices))`."""
+    del proof_sexpr
     sorted_core = sorted(int(i) for i in unsat_core_indices)
     h = hashlib.sha256()
-    h.update(b"PROOFTENSOR_UNSAT_CERT_V2:")
+    h.update(b"PROOFTENSOR_UNSAT_CORE_V3:")
     h.update(_lp(challenge_id))
     h.update(_lp(json.dumps(sorted_core, separators=(",", ":"))))
-    h.update(_lp(proof_sexpr))
     return h.hexdigest()
 
 
-def _parse_assertions(smtlib2: str, ctx: z3.Context | None = None) -> z3.AstVector:
-    if ctx is not None:
-        return z3.parse_smt2_string(smtlib2, ctx=ctx)
+def _parse_assertions(smtlib2: str) -> z3.AstVector:
     return z3.parse_smt2_string(smtlib2)
-
-
-def _balanced_sexpr(s: str) -> bool:
-    depth = 0
-    in_str = False
-    escaped = False
-    for ch in s:
-        if in_str:
-            if escaped:
-                escaped = False
-            elif ch == "\\":
-                escaped = True
-            elif ch == '"':
-                in_str = False
-            continue
-        if ch == '"':
-            in_str = True
-        elif ch == "(":
-            depth += 1
-        elif ch == ")":
-            depth -= 1
-            if depth < 0:
-                return False
-    return not in_str and depth == 0 and "(" in s and ")" in s
 
 
 def _check_sat_witness_independently(
@@ -137,14 +109,13 @@ def _check_sat_witness_independently(
     for idx, expr in enumerate(assertions):
         expr_vars = {str(v) for v in get_vars(expr)}
         if not (expr_vars & req_set):
-            # Independent decoy assertion (aux_k) disjoint from exploit variables
+            # Independent sibling constraint disjoint from core witness variables
             continue
         simplified = z3.simplify(z3.substitute(expr, subs))
         if z3.is_true(simplified):
             continue
         if z3.is_false(simplified):
             return False, f"ASSERTION_FAILED:{idx}"
-        # Fallback: evaluate in a bounded fresh solver with exact equality constraints
         s = z3.Solver()
         s.set("timeout", max(200, timeout_ms // 2))
         s.add(expr)
@@ -155,21 +126,12 @@ def _check_sat_witness_independently(
     return True, "WITNESS_VERIFIED"
 
 
-def _check_unsat_certificate_independently(
+def _check_unsat_core_independently(
     challenge: ChallengeBundle,
     unsat_core_indices: list[int] | None,
-    proof_sexpr: str,
     proof_digest: str,
 ) -> tuple[bool, str, int, int]:
-    """Verifies a miner-submitted minimal UNSAT core + Z3 proof tree certificate.
-
-    Checks:
-    1. Strict minimal `unsat_core_indices` (sorted unique ints, excludes decoys when n >= 8).
-    2. Structural Z3 `proof_sexpr` validation (size cap, balanced parens, `false` conclusion,
-       proof rule tokens, and every claimed `pt_a{i}` label present as a whole token).
-    3. Cryptographic digest binding to `(challenge_id, unsat_core_indices, proof_sexpr)`.
-    4. Tightly bounded fresh Z3 re-check ONLY on the submitted minimal core subset.
-    """
+    """Independently verifies that `unsat_core_indices` is UNSAT AND truly irreducible minimal."""
     assertions = _parse_assertions(challenge.smtlib2)
     total_n = len(assertions)
 
@@ -182,42 +144,39 @@ def _check_unsat_certificate_independently(
             return False, "CORE_INDEX_OUT_OF_RANGE", 0, total_n
     if unsat_core_indices != sorted(set(unsat_core_indices)):
         return False, "UNSORTED_OR_DUP_CORE", 0, total_n
-    if total_n >= 8 and len(unsat_core_indices) >= total_n:
-        return False, "BLOATED_UNSAT_CORE", len(unsat_core_indices), total_n
-
-    if not isinstance(proof_sexpr, str) or not proof_sexpr.strip():
-        return False, "MISSING_PROOF_TREE", len(unsat_core_indices), total_n
-    proof_bytes = len(proof_sexpr.encode("utf-8"))
-    if proof_bytes > _MAX_PROOF_BYTES:
-        return False, "PROOF_TREE_TOO_LARGE", len(unsat_core_indices), total_n
-    if not _balanced_sexpr(proof_sexpr):
-        return False, "UNBALANCED_PROOF_SEXPR", len(unsat_core_indices), total_n
-    if not _FALSE_TOKEN_RE.search(proof_sexpr):
-        return False, "PROOF_MISSING_FALSE", len(unsat_core_indices), total_n
-    if not any(tok in proof_sexpr for tok in _Z3_PROOF_RULE_TOKENS):
-        return False, "PROOF_MISSING_RULE_TOKEN", len(unsat_core_indices), total_n
-    for idx in unsat_core_indices:
-        if not re.search(rf"\bpt_a{idx}\b", proof_sexpr):
-            return False, f"PROOF_MISSING_CORE_LABEL:pt_a{idx}", len(unsat_core_indices), total_n
 
     expected_digest = compute_unsat_certificate_digest(
-        challenge.challenge_id, unsat_core_indices, proof_sexpr
+        challenge.challenge_id, unsat_core_indices
     )
     if not isinstance(proof_digest, str) or not hmac.compare_digest(
         proof_digest.lower(), expected_digest.lower()
     ):
         return False, "INVALID_UNSAT_DIGEST", len(unsat_core_indices), total_n
 
-    # Fast core-only verification: skips all shuffled decoy assertions!
-    s = z3.Solver()
-    s.set("timeout", min(2000, max(300, challenge.timeout_ms // 2)))
+    # (1) Confirm submitted subset is genuinely UNSAT
+    s_full = z3.Solver()
+    s_full.set("timeout", min(2000, max(400, challenge.timeout_ms)))
     for idx in unsat_core_indices:
-        s.add(assertions[idx])
-    res = s.check()
-    if res != z3.unsat:
-        return False, f"CORE_NOT_UNSAT:{res}", len(unsat_core_indices), total_n
+        s_full.add(assertions[idx])
+    res_full = s_full.check()
+    if res_full != z3.unsat:
+        return False, f"CORE_NOT_UNSAT:{res_full}", len(unsat_core_indices), total_n
 
-    return True, f"UNSAT_CORE_VERIFIED:{len(unsat_core_indices)}/{total_n}", len(unsat_core_indices), total_n
+    # (2) TRUE deletion-based minimality: removing ANY single assertion must make subset SAT!
+    drop_timeout = min(2500, max(400, challenge.timeout_ms // 2))
+    for drop_pos, drop_idx in enumerate(unsat_core_indices):
+        s_sub = z3.Solver()
+        s_sub.set("timeout", drop_timeout)
+        for pos, idx in enumerate(unsat_core_indices):
+            if pos != drop_pos:
+                s_sub.add(assertions[idx])
+        res_sub = s_sub.check()
+        if res_sub == z3.unsat:
+            return False, f"CORE_NOT_MINIMAL:redundant_{drop_idx}", len(unsat_core_indices), total_n
+        if res_sub != z3.sat:
+            return False, f"CORE_MINIMALITY_INCONCLUSIVE:{res_sub}_{drop_idx}", len(unsat_core_indices), total_n
+
+    return True, f"MINIMAL_UNSAT_CORE_VERIFIED:{len(unsat_core_indices)}/{total_n}", len(unsat_core_indices), total_n
 
 
 def score_valid_solution(
@@ -226,23 +185,21 @@ def score_valid_solution(
     witness: dict[str, int] | None,
     validator_measured_ms: float,
     timeout_ms: int,
-    proof_bytes: int,
-    convex_exponent: float = 1.25,
+    proof_bytes: int = 0,  # deprecated & ignored so shorter fake strings never beat honest work
+    convex_exponent: float = 1.0,
 ) -> float:
-    """Computes bounded quality score in (0, 1] for a verified valid proof/witness.
+    """Computes bounded quality score in (0, 1] for a verified solution.
 
-    Correctness is a strict binary gate (0.70 base). Conciseness (0.15) and validator-measured
-    round-trip latency (0.15) break ties honestly. When aggregated per UID across epochs,
-    applying a strictly convex share exponent (convex_exponent > 1.0) plus per-UID registration
-    burn prevents Sybil splitting from earning higher net reward than a single consolidated UID.
+    Correctness is a binary gate (0.85 base). Validator-measured latency (0.15) breaks ties.
+    String/proof length is intentionally excluded from scoring.
     """
+    del witness, proof_bytes
     if status not in ("SAT", "UNSAT"):
         return 0.0
-    base = 0.70
-    conciseness = 1.0 / (1.0 + max(0, proof_bytes) / 2048.0)
+    base = 0.85
     clamped_ms = min(float(timeout_ms), max(0.0, float(validator_measured_ms)))
     latency = max(0.0, 1.0 - clamped_ms / max(1.0, float(timeout_ms)))
-    raw = min(1.0, base + 0.15 * conciseness + 0.15 * latency)
+    raw = min(1.0, base + 0.15 * latency)
     return round(raw ** convex_exponent, 6)
 
 
@@ -255,22 +212,19 @@ def verify_submission(
     status: str,
     witness: dict[str, int] | None = None,
     unsat_core_indices: list[int] | None = None,
-    proof_sexpr: str = "",
+    proof_sexpr: str = "",  # deprecated & ignored
     proof_digest: str = "",
     validator_measured_ms: float = 0.0,
     used_commitments: set[str] | None = None,
+    enforce_single_winner: bool = True,
 ) -> VerificationResult:
-    """Full commit-reveal + independent deterministic verification gate.
-
-    `validator_measured_ms` MUST be recorded by the validator's own wall-clock around the
-    miner commit round-trip. Miner-reported solve times are rejected from the scoring API.
-    """
+    """Full commit-reveal + independent deterministic verification + single-winner claim gate."""
+    del proof_sexpr
     t0 = time.perf_counter()
     st = (status or "").upper() if isinstance(status, str) else ""
     if st not in ("SAT", "UNSAT"):
         return VerificationResult(False, "BAD_STATUS", st, 0.0, (time.perf_counter() - t0) * 1000, 0.0)
 
-    # Strictly validate validator_measured_ms against NaN, Inf, bool, negative, or absurd values
     if (
         isinstance(validator_measured_ms, bool)
         or not isinstance(validator_measured_ms, (int, float))
@@ -282,10 +236,12 @@ def verify_submission(
             False, "INVALID_MEASURED_LATENCY", st, 0.0, (time.perf_counter() - t0) * 1000, 0.0
         )
 
-    if not isinstance(commitment_hex, str) or (
-        used_commitments is not None and commitment_hex.lower() in used_commitments
-    ):
-        return VerificationResult(False, "REPLAY_COMMITMENT", st, 0.0, (time.perf_counter() - t0) * 1000, 0.0)
+    claim_key = f"winner:{challenge.challenge_id}"
+    if used_commitments is not None:
+        if not isinstance(commitment_hex, str) or commitment_hex.lower() in used_commitments:
+            return VerificationResult(False, "REPLAY_COMMITMENT", st, 0.0, (time.perf_counter() - t0) * 1000, 0.0)
+        if enforce_single_winner and claim_key in used_commitments:
+            return VerificationResult(False, "CHALLENGE_ALREADY_CLAIMED", st, 0.0, (time.perf_counter() - t0) * 1000, 0.0)
 
     if not verify_commitment(
         commitment_hex,
@@ -310,10 +266,9 @@ def verify_submission(
             challenge.timeout_ms,
         )
     else:
-        ok, reason, core_sz, total_n = _check_unsat_certificate_independently(
+        ok, reason, core_sz, total_n = _check_unsat_core_independently(
             challenge,
             unsat_core_indices,
-            proof_sexpr,
             proof_digest,
         )
 
@@ -323,58 +278,137 @@ def verify_submission(
 
     if used_commitments is not None:
         used_commitments.add(commitment_hex.lower())
+        if enforce_single_winner:
+            used_commitments.add(claim_key)
 
-    canon_bytes = len(
-        canonical_payload(st, witness, proof_digest, unsat_core_indices if st == "UNSAT" else None).encode("utf-8")
-    )
-    pbytes = canon_bytes + (len(proof_sexpr.encode("utf-8")) if st == "UNSAT" else 0)
-    raw_q = score_valid_solution(
-        status=st,
-        witness=witness,
-        validator_measured_ms=validator_measured_ms,
-        timeout_ms=challenge.timeout_ms,
-        proof_bytes=pbytes,
-        convex_exponent=1.0,
-    )
     score = score_valid_solution(
         status=st,
         witness=witness,
         validator_measured_ms=validator_measured_ms,
         timeout_ms=challenge.timeout_ms,
-        proof_bytes=pbytes,
-        convex_exponent=1.25,
     )
-    return VerificationResult(True, reason, st, score, dt, raw_q, core_sz, total_n)
+    return VerificationResult(True, reason, st, score, dt, score, core_sz, total_n)
+
+
+def settle_round_single_winner(
+    challenge: ChallengeBundle,
+    submissions: list[dict[str, Any]],
+    *,
+    used_commitments: set[str] | None = None,
+    tie_break_seed: bytes = b"PROOFTENSOR_TIEBREAK",
+) -> tuple[list[float], list[str], list[VerificationResult]]:
+    """Awards the round reward (1.0) strictly to ONE valid miner (fastest validator-measured RTT).
+
+    Evaluates submissions in ascending `(validator_measured_ms, tie_break_hash)` order and locks
+    `winner:{challenge.challenge_id}` immediately upon verifying the first valid solution so
+    slower clones across k Sybil UIDs cannot steal the win or waste verifier Z3 budget.
+    """
+    n = len(submissions)
+    scores = [0.0] * n
+    verdicts = ["UNVERIFIED"] * n
+    placeholder = VerificationResult(False, "UNVERIFIED", "", 0.0, 0.0, 0.0)
+    results: list[VerificationResult] = [placeholder] * n
+
+    order = sorted(
+        range(n),
+        key=lambda idx: (
+            float(submissions[idx]["validator_measured_ms"]),
+            hashlib.sha256(
+                tie_break_seed + str(submissions[idx].get("commitment_hex", "")).lower().encode("utf-8")
+            ).hexdigest(),
+        ),
+    )
+
+    winner_found = False
+    for idx in order:
+        sub = submissions[idx]
+        if winner_found:
+            verdicts[idx] = "CHALLENGE_ALREADY_CLAIMED"
+            results[idx] = VerificationResult(
+                False, "CHALLENGE_ALREADY_CLAIMED", str(sub.get("status", "")).upper(), 0.0, 0.0, 0.0
+            )
+            continue
+        vr = verify_submission(
+            challenge=challenge,
+            hotkey_ss58=sub["hotkey_ss58"],
+            commitment_hex=sub["commitment_hex"],
+            salt_hex=sub.get("salt_hex", ""),
+            status=sub.get("status", ""),
+            witness=sub.get("witness"),
+            unsat_core_indices=sub.get("unsat_core_indices"),
+            proof_digest=sub.get("proof_digest", ""),
+            validator_measured_ms=float(sub["validator_measured_ms"]),
+            used_commitments=used_commitments,
+            enforce_single_winner=True,
+        )
+        results[idx] = vr
+        verdicts[idx] = vr.reason
+        if vr.valid:
+            scores[idx] = 1.0
+            winner_found = True
+
+    return scores, verdicts, results
+
+
+def _minimize_unsat_core(assertions: z3.AstVector, core: list[int], timeout_ms: int) -> list[int]:
+    """Deletion-based deterministic core minimization producing an irreducible UNSAT core."""
+    current = list(sorted(set(core)))
+    sub_timeout = min(800, max(250, timeout_ms // 2))
+    for candidate in list(current):
+        trial = [i for i in current if i != candidate]
+        if not trial:
+            continue
+        s = z3.Solver()
+        s.set("timeout", sub_timeout)
+        for i in trial:
+            s.add(assertions[i])
+        if s.check() == z3.unsat:
+            current = trial
+    return sorted(current)
 
 
 def solve_challenge_honest(challenge: ChallengeBundle) -> SolverOutput:
-    """Honest reference Z3 solver producing either a SAT witness or minimal UNSAT proof certificate."""
+    """Honest reference Z3 solver returning either a SAT witness or irreducible minimal UNSAT core.
+
+    Runs plain Z3 first (preserving full QF_NIA simplification/tactics), then invokes
+    `assert_and_track` + deletion-based minimization only when the formula is confirmed UNSAT.
+    """
     t0 = time.perf_counter()
-    ctx = z3.Context("proof", "true")
-    assertions = _parse_assertions(challenge.smtlib2, ctx=ctx)
-    s = z3.Solver(ctx=ctx)
-    s.set("timeout", challenge.timeout_ms)
-    for idx, expr in enumerate(assertions):
-        s.assert_and_track(expr, z3.Bool(f"pt_a{idx}", ctx))
-    res = s.check()
-    dt = (time.perf_counter() - t0) * 1000.0
+    assertions = _parse_assertions(challenge.smtlib2)
+    s_plain = z3.Solver()
+    s_plain.set("timeout", challenge.timeout_ms)
+    for expr in assertions:
+        s_plain.add(expr)
+    res = s_plain.check()
     if res == z3.sat:
-        m = s.model()
+        m = s_plain.model()
         wit: dict[str, int] = {}
         for v in challenge.variables:
-            val = m.eval(z3.Int(v, ctx), model_completion=True)
+            val = m.eval(z3.Int(v), model_completion=True)
             wit[v] = int(val.as_long())
         pdig = hashlib.sha256(
-            canonical_payload("SAT", wit, "", []).encode("utf-8")
+            json.dumps(
+                {"status": "SAT", "witness": {k: int(v) for k, v in sorted(wit.items())}},
+                separators=(",", ":"),
+                sort_keys=True,
+            ).encode("utf-8")
         ).hexdigest()
+        dt = (time.perf_counter() - t0) * 1000.0
         return SolverOutput("SAT", wit, [], "", pdig, dt)
     if res == z3.unsat:
-        core_indices = sorted(
-            int(str(u)[4:]) for u in s.unsat_core() if str(u).startswith("pt_a")
-        )
-        proof_sexpr = s.proof().sexpr()
-        pdig = compute_unsat_certificate_digest(
-            challenge.challenge_id, core_indices, proof_sexpr
-        )
-        return SolverOutput("UNSAT", {}, core_indices, proof_sexpr, pdig, dt)
+        s_track = z3.Solver()
+        s_track.set("timeout", challenge.timeout_ms)
+        for idx, expr in enumerate(assertions):
+            s_track.assert_and_track(expr, z3.Bool(f"pt_a{idx}"))
+        if s_track.check() == z3.unsat:
+            raw_core = sorted(
+                int(str(u)[4:]) for u in s_track.unsat_core() if str(u).startswith("pt_a")
+            )
+        else:
+            raw_core = list(range(len(assertions)))
+        min_core = _minimize_unsat_core(assertions, raw_core, challenge.timeout_ms)
+        pdig = compute_unsat_certificate_digest(challenge.challenge_id, min_core)
+        dt = (time.perf_counter() - t0) * 1000.0
+        return SolverOutput("UNSAT", {}, min_core, "", pdig, dt)
+    dt = (time.perf_counter() - t0) * 1000.0
     return SolverOutput("UNKNOWN", {}, [], "", "", dt)
