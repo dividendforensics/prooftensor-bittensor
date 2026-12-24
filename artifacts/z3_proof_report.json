@@ -12,7 +12,7 @@
       "property_negated": "sum(incentives) + sum(dividends) > E OR any payout < 0",
       "result": "UNSAT",
       "proved": true,
-      "time_ms": 5199.05,
+      "time_ms": 178.88,
       "detail": "Proved sum(incentives)+sum(dividends) <= E and all payouts >= 0 for E in [0, 1e12]."
     },
     {
@@ -22,7 +22,7 @@
       "property_negated": "Exists atk_hk != honest_hk opening the same commitment digest",
       "result": "UNSAT",
       "proved": true,
-      "time_ms": 288.31,
+      "time_ms": 8.94,
       "detail": "Proved distinct hotkey cannot open another miner's commitment (under ideal SHA-256 binding)."
     },
     {
@@ -32,7 +32,7 @@
       "property_negated": "Sybil total gross reward >= consolidated single-UID reward",
       "result": "UNSAT",
       "proved": true,
-      "time_ms": 21.12,
+      "time_ms": 7.06,
       "detail": "Proved for p=1.25 & k in {2,3,4}: (Sybil_gross)^4 = r^5/k < r^5 = (Single_gross)^4 even at c_reg=0."
     },
     {
@@ -42,7 +42,7 @@
       "property_negated": "Copy-validator bond B_c >= Honest validator bond B_h",
       "result": "UNSAT",
       "proved": true,
-      "time_ms": 32.05,
+      "time_ms": 10.23,
       "detail": "Proved stale weight-copier (alpha_c <= 0.50) strictly trails aligned honest validator (alpha_h=0.90) on bond growth."
     },
     {
@@ -52,7 +52,7 @@
       "property_negated": "Cartel stake < kappa achieves consensus > 0 for attacker miner",
       "result": "UNSAT",
       "proved": true,
-      "time_ms": 39.58,
+      "time_ms": 4.85,
       "detail": "Exact threshold: cartel stake s_cartel < kappa (32767/65535) CANNOT inflate consensus above 0. (Cartels >= kappa CAN.)"
     },
     {
@@ -62,7 +62,7 @@
       "property_negated": "Invalid submission (failing any gate) achieves score > 0",
       "result": "UNSAT",
       "proved": true,
-      "time_ms": 4.91,
+      "time_ms": 3.51,
       "detail": "Proved invalid commitment, replay, or failing witness/UNSAT check ALWAYS yields score == 0.0."
     }
   ]
