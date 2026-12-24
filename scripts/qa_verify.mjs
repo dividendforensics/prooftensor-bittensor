@@ -67,7 +67,7 @@ try {
   await page.screenshot({ path: path.join(qaDir, "01_desktop_lab.png"), fullPage: true });
 
   // Tab 2: Z3 Proofs
-  await page.getByRole("button", { name: "2. Z3 Incentive Proofs (6/6)" }).click();
+  await page.getByRole("button", { name: "2. Z3 Incentive Proofs (4/4)" }).click();
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(qaDir, "02_desktop_proofs.png"), fullPage: true });
 

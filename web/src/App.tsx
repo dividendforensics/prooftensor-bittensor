@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CHALLENGES, FALLBACK_RPC, REDTEAM_H2H, Z3_PROOFS, type ChallengeTemplate } from "./data";
+import { CHALLENGES, FALLBACK_RPC, REDTEAM_H2H, TIMING_50_UNSAT, Z3_PROOFS, type ChallengeTemplate } from "./data";
 import { DEFAULT_YUMA_PARAMS, U16_MAX, runYumaEpoch } from "./yumaEngine";
 
 type TabId = "lab" | "proofs" | "yuma" | "testnet";
@@ -275,7 +275,7 @@ export default function App() {
               Launch Commit-Reveal Lab
             </button>
             <button className="btn ghost" onClick={() => setTab("proofs")}>
-              Inspect 6/6 Z3 Proofs
+              Inspect 4/4 Z3 Proofs
             </button>
             <button className="btn ghost" onClick={() => setTab("testnet")}>
               Testnet NetUID Gate
@@ -286,16 +286,16 @@ export default function App() {
 
       <section className="kpi-grid">
         <div className="kpi">
-          <div className="kpi-val">6 / 6</div>
-          <div className="kpi-label">Z3 SMT Theorems UNSAT (Bounded Model)</div>
+          <div className="kpi-val">4 / 4</div>
+          <div className="kpi-label">Code-Faithful Z3 Theorems UNSAT</div>
         </div>
         <div className="kpi">
           <div className="kpi-val cyan">200 / 200</div>
           <div className="kpi-label">Python ≡ TS U16F16 Diff Oracle Exact</div>
         </div>
         <div className="kpi">
-          <div className="kpi-val">0.00%</div>
-          <div className="kpi-label">Sybil &amp; Replay Miner Emission Captured</div>
+          <div className="kpi-val">30 / 30</div>
+          <div className="kpi-label">Fake / Bloated / Replay Rejected by Verifier</div>
         </div>
         <div className="kpi">
           <div className="kpi-val cyan">1.0 TAO</div>
@@ -308,7 +308,7 @@ export default function App() {
           1. Commit-Reveal Proof Lab
         </button>
         <button className={`tab ${tab === "proofs" ? "active" : ""}`} onClick={() => setTab("proofs")}>
-          2. Z3 Incentive Proofs (6/6)
+          2. Z3 Incentive Proofs (4/4)
         </button>
         <button className={`tab ${tab === "yuma" ? "active" : ""}`} onClick={() => setTab("yuma")}>
           3. Yuma v2 + Red-Team Bench
@@ -368,7 +368,7 @@ export default function App() {
           <div className="grid-2">
             <div>
               <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginBottom: 6 }}>
-                SMT-LIB2 Challenge Payload (nonce={nonce})
+                Opaque SMT-LIB2 Challenge Preview (demo template)
               </div>
               <pre className="code">{expectSat ? challenge.buggySmt : challenge.safeSmt}</pre>
             </div>
@@ -411,8 +411,8 @@ export default function App() {
         <section className="card">
           <h2>Bounded-Model Z3 SMT Incentive Proof Certificates</h2>
           <p className="card-sub">
-            All 6 core safety properties proved UNSAT by Z3 (<code>prooftensor/z3_incentive_proofs.py</code>). Each theorem
-            explicitly documents its bounded assumptions—never exaggerating beyond the formal model.
+            All 4 code-faithful safety properties proved UNSAT by Z3 (<code>prooftensor/z3_incentive_proofs.py</code>).
+            Tautological assertions were removed; each theorem matches the actual Python implementation.
           </p>
           <div className="table-wrap">
             <table>
@@ -444,10 +444,11 @@ export default function App() {
             </table>
           </div>
           <div className="note-box">
-            <strong>Honest Threat-Model Scope:</strong> Proofs verify resistance against fixed-point emission leaks,
-            hotkey commitment theft, bounded Sybil splitting (k in 2..4, convex exponent p=1.25), stale weight
-            copying, and sub-kappa cartels (&lt; 32767/65535 stake). They do <em>not</em> claim immunity against
-            &gt;= 50% stake takeover or arbitrary off-chain collusion.
+            <strong>Honest Threat-Model Scope:</strong> Proofs verify emission conservation (U16F16), byte-level
+            length-prefixed framing injectivity (fields &lt;= 8 bytes), single-winner-per-challenge Sybil payout
+            cap (at most 1 reward per round), and Liquid Alpha + lag bond penalty. They do <em>not</em> claim
+            immunity against &gt;= 50% stake takeover, equal-latency random tie-break Sybil probability, or
+            arbitrary off-chain collusion.
           </div>
         </section>
       )}
@@ -539,10 +540,10 @@ export default function App() {
           </section>
 
           <section className="card">
-            <h2>60-Epoch Comparative Red-Team Benchmark</h2>
+            <h2>Real-Verifier Red-Team &amp; Equal-Kappa Benchmark</h2>
             <p className="card-sub">
-              Head-to-head (25% attacker stake, <code>artifacts/redteam_benchmark.json</code>): Unprotected Baseline (red)
-              vs ProofTensor (emerald).
+              Every invalid-miner test runs through the real <code>verify_submission</code> +{" "}
+              <code>settle_round_single_winner</code> pipeline. Weight-copy uses equal <code>kappa = 32767</code> (50%).
             </p>
             {REDTEAM_H2H.map((row) => (
               <div key={row.name} className="bar-row">
@@ -567,8 +568,10 @@ export default function App() {
               </div>
             ))}
             <div className="note-box" style={{ borderColor: "rgba(16,185,129,0.35)", color: "#a7f3d0", background: "rgba(16,185,129,0.08)" }}>
-              <strong>MAP-Elites Red-Team (20 cells, stake 10%–48%):</strong> Worst-case ProofTensor attacker
-              miner share = <strong>0.00%</strong> · Worst-case validator ROI = <strong>0.666x</strong>.
+              <strong>Same-Env Timing ({TIMING_50_UNSAT.instances} UNSAT, plain Z3, no HTTP RTT):</strong>{" "}
+              solve+minimize median = <strong>{TIMING_50_UNSAT.solveMedianMs}ms</strong> (p95 {TIMING_50_UNSAT.solveP95Ms}ms) ·
+              minimal-core verify median = <strong>{TIMING_50_UNSAT.verifyMedianMs}ms</strong> (p95 {TIMING_50_UNSAT.verifyP95Ms}ms) ·
+              failures = <strong>{TIMING_50_UNSAT.failures}/{TIMING_50_UNSAT.instances}</strong>.
             </div>
           </section>
         </div>
@@ -635,10 +638,10 @@ python neurons/validator.py --mode localnet --rounds 5`}
           </pre>
 
           <div className="note-box">
-            <strong>48h Track 2 Fallback Switch:</strong> If free Test TAO cannot be claimed in time for a live
-            Testnet NetUID, ProofTensor pivots cleanly with zero rewrite to Track 2 (Developer Tools &amp;
-            Infrastructure, $1,500 1st USDC — independent SMT verifier, U16F16 Yuma v2 oracle, and MAP-Elites
-            incentive auditor).
+            <strong>Bittensor SDK v11 &amp; Honest Roadmap:</strong> Neurons are ported to SDK v11
+            (<code>Wallet</code>, <code>Subtensor</code>, <code>ServeAxon</code>, <code>SetWeights</code>,{" "}
+            <code>bt.http_auth</code>). Full deductive proof-kernel checking (Alethe/carcara) and per-miner
+            independent challenge instances remain on the mainnet roadmap.
           </div>
         </section>
       )}

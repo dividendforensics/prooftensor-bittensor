@@ -3,10 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ProofTensor — Formal-Verification Proof-Mining Subnet for Bittensor</title>
+    <title>ProofTensor - Formal-Verification Proof-Mining Subnet for Bittensor</title>
+    <meta
+      name="description"
+      content="ProofTensor is a Bittensor SDK v11 prototype subnet where miners solve SMT-LIB2 safety invariants and validators verify concrete SAT witnesses or irreducible minimal UNSAT cores with Z3."
+    />
     <link rel="icon" type="image/jpeg" href="./assets/emblem.jpg" />
   </head>
   <body>
+    <noscript>
+      <div style="padding:24px;font-family:sans-serif;background:#070d14;color:#e6edf3;">
+        <h1>ProofTensor - Formal-Verification Proof-Mining Subnet for Bittensor</h1>
+        <p>
+          Working local and live TCP HTTP prototype (awaiting free Test TAO for Testnet NetUID
+          registration). Verified with 14/14 pytest adversarial tests, 4/4 code-faithful Z3 SMT
+          proofs, 200/200 Python === TypeScript U16F16 differential oracle match, and Bittensor
+          SDK v11 compatibility (http_auth + ServeAxon + SetWeights).
+        </p>
+        <p>GitHub (Apache-2.0): https://github.com/dividendforensics/prooftensor-bittensor</p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

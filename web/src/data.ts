@@ -1,5 +1,5 @@
-// Verified snapshots embedded from Python artifacts so the static studio works
-// cleanly even when a browser or RPC endpoint restricts CORS.
+// Verified snapshots embedded strictly from freshly executed Python artifacts.
+// Updated 2026-12-24 after fixing P0-1..P0-4 and P1 audit findings.
 
 export interface ChallengeTemplate {
   id: string;
@@ -17,22 +17,22 @@ export const CHALLENGES: ChallengeTemplate[] = [
     family: "amm_drain",
     label: "DeFi AMM Constant-Product Drain (QF_NIA)",
     safeSmt: `(set-logic QF_NIA)
-(declare-const x0 Int) (declare-const y0 Int)
-(declare-const dx Int) (declare-const dy Int)
-(assert (and (>= x0 1000) (<= x0 150000)))
-(assert (= dy (div (* y0 (* dx 9970)) (+ (* x0 10000) (* dx 9970)))))
-(assert (< (* (+ x0 dx) (- y0 dy)) (* x0 y0)))
-(check-sat) ; => UNSAT (safe)`,
+(declare-const v0 Int) (declare-const v1 Int)
+(declare-const v2 Int) (declare-const v3 Int)
+(assert (and (>= v0 1000) (<= v0 150000)))
+(assert (= v3 (div (* v1 (* v2 9970)) (+ (* v0 10000) (* v2 9970)))))
+(assert (< (* (+ v0 v2) (- v1 v3)) (* v0 v1)))
+(check-sat)`,
     buggySmt: `(set-logic QF_NIA)
-(declare-const x0 Int) (declare-const y0 Int)
-(declare-const dx Int) (declare-const dy Int)
-(assert (= dy (+ 1 (div (* y0 dx) (+ x0 dx)))))
-(assert (< (* (+ x0 dx) (- y0 dy)) (* x0 y0)))
-(check-sat) ; => SAT (rounds up +1, drains k!)`,
-    buggyWitness: { x0: 1000, y0: 1000, dx: 100, dy: 91 },
+(declare-const v0 Int) (declare-const v1 Int)
+(declare-const v2 Int) (declare-const v3 Int)
+(assert (= v3 (+ 1 (div (* v1 v2) (+ v0 v2)))))
+(assert (< (* (+ v0 v2) (- v1 v3)) (* v0 v1)))
+(check-sat)`,
+    buggyWitness: { v0: 1000, v1: 1000, v2: 100, v3: 91 },
     checkBuggy: (w) => {
-      const expectedDy = 1 + Math.floor((w.y0 * w.dx) / (w.x0 + w.dx));
-      return w.dy === expectedDy && (w.x0 + w.dx) * (w.y0 - w.dy) < w.x0 * w.y0;
+      const expectedDy = 1 + Math.floor((w.v1 * w.v2) / (w.v0 + w.v2));
+      return w.v3 === expectedDy && (w.v0 + w.v2) * (w.v1 - w.v3) < w.v0 * w.v1;
     },
   },
   {
@@ -40,80 +40,80 @@ export const CHALLENGES: ChallengeTemplate[] = [
     family: "vault_inflation",
     label: "ERC-4626 Vault Share-Inflation (QF_NIA)",
     safeSmt: `(set-logic QF_NIA)
-(declare-const donation Int) (declare-const deposit Int) (declare-const shares Int)
-(assert (>= (* deposit 1001) (+ donation 1000)))
-(assert (= shares (div (* deposit 1001) (+ donation 1000))))
-(assert (<= shares 0))
-(check-sat) ; => UNSAT (safe with virtual offset)`,
+(declare-const v0 Int) (declare-const v1 Int) (declare-const v2 Int)
+(assert (>= (* v1 1001) (+ v0 1000)))
+(assert (= v2 (div (* v1 1001) (+ v0 1000))))
+(assert (<= v2 0))
+(check-sat)`,
     buggySmt: `(set-logic QF_NIA)
-(declare-const donation Int) (declare-const deposit Int) (declare-const shares Int)
-(assert (and (>= donation 1) (>= deposit 1)))
-(assert (= shares (div deposit (+ 1 donation))))
-(assert (<= shares 0))
-(check-sat) ; => SAT (0 shares minted!)`,
-    buggyWitness: { donation: 100, deposit: 50, shares: 0 },
-    checkBuggy: (w) => Math.floor(w.deposit / (1 + w.donation)) === 0 && w.shares === 0,
+(declare-const v0 Int) (declare-const v1 Int) (declare-const v2 Int)
+(assert (and (>= v0 1) (>= v1 1)))
+(assert (= v2 (div v1 (+ 1 v0))))
+(assert (<= v2 0))
+(check-sat)`,
+    buggyWitness: { v0: 100, v1: 50, v2: 0 },
+    checkBuggy: (w) => Math.floor(w.v1 / (1 + w.v0)) === 0 && w.v2 === 0,
   },
   {
     id: "reentrancy_guard",
     family: "reentrancy_guard",
     label: "CEI Reentrancy State-Guard (QF_LIA)",
     safeSmt: `(set-logic QF_LIA)
-(declare-const bal0 Int) (declare-const w1 Int) (declare-const w2 Int)
-(assert (= bal0 1000))
-(assert (and (>= w1 0) (<= w1 bal0)))
-(assert (and (>= w2 0) (<= w2 (- bal0 w1))))
-(assert (> (+ w1 w2) bal0))
-(check-sat) ; => UNSAT (effects before interactions)`,
+(declare-const v0 Int) (declare-const v1 Int) (declare-const v2 Int)
+(assert (= v0 1000))
+(assert (and (>= v1 0) (<= v1 v0)))
+(assert (and (>= v2 0) (<= v2 (- v0 v1))))
+(assert (> (+ v1 v2) v0))
+(check-sat)`,
     buggySmt: `(set-logic QF_LIA)
-(declare-const bal0 Int) (declare-const w1 Int) (declare-const w2 Int)
-(assert (= bal0 1000))
-(assert (and (>= w1 1) (<= w1 bal0)))
-(assert (and (>= w2 1) (<= w2 bal0))) ; stale balance!
-(assert (> (+ w1 w2) bal0))
-(check-sat) ; => SAT (double withdraw!)`,
-    buggyWitness: { bal0: 1000, w1: 600, w2: 600, bal_after1: 1000 },
-    checkBuggy: (w) => w.w1 >= 1 && w.w2 >= 1 && w.w1 <= w.bal0 && w.w2 <= w.bal_after1 && w.w1 + w.w2 > w.bal0,
+(declare-const v0 Int) (declare-const v1 Int) (declare-const v2 Int)
+(assert (= v0 1000))
+(assert (and (>= v1 1) (<= v1 v0)))
+(assert (and (>= v2 1) (<= v2 v0)))
+(assert (> (+ v1 v2) v0))
+(check-sat)`,
+    buggyWitness: { v0: 1000, v1: 600, v2: 600 },
+    checkBuggy: (w) => w.v1 >= 1 && w.v2 >= 1 && w.v1 <= w.v0 && w.v2 <= w.v0 && w.v1 + w.v2 > w.v0,
   },
   {
     id: "yuma_fixed_point",
     family: "yuma_fixed_point",
     label: "U16F16 Yuma Emission Conservation (QF_LIA)",
     safeSmt: `(set-logic QF_LIA)
-(assert (<= (+ w1 w2 w3) 65535))
-(assert (= p1 (div (* w1 500000) 65535)))
-(assert (= p2 (div (* w2 500000) 65535)))
-(assert (= p3 (div (* w3 500000) 65535)))
-(assert (> (+ p1 p2 p3) 500000))
-(check-sat) ; => UNSAT (strict floor conservation)`,
+(assert (<= (+ v0 v1 v2) 65535))
+(assert (= v3 (div (* v0 500000) 65535)))
+(assert (= v4 (div (* v1 500000) 65535)))
+(assert (= v5 (div (* v2 500000) 65535)))
+(assert (> (+ v3 v4 v5) 500000))
+(check-sat)`,
     buggySmt: `(set-logic QF_LIA)
-(assert (= (+ w1 w2 w3) 65535))
-(assert (= p1 (+ 1 (div (* w1 500000) 65535))))
-(assert (= p2 (+ 1 (div (* w2 500000) 65535))))
-(assert (= p3 (+ 1 (div (* w3 500000) 65535))))
-(assert (> (+ p1 p2 p3) 500000))
-(check-sat) ; => SAT (ceiling leaks emission!)`,
-    buggyWitness: { w1: 21845, w2: 21845, w3: 21845, p1: 166667, p2: 166667, p3: 166667 },
-    checkBuggy: (w) => w.w1 + w.w2 + w.w3 === 65535 && w.p1 + w.p2 + w.p3 > 500000,
+(assert (= (+ v0 v1 v2) 65535))
+(assert (= v3 (+ 1 (div (* v0 500000) 65535))))
+(assert (= v4 (+ 1 (div (* v1 500000) 65535))))
+(assert (= v5 (+ 1 (div (* v2 500000) 65535))))
+(assert (> (+ v3 v4 v5) 500000))
+(check-sat)`,
+    buggyWitness: { v0: 21845, v1: 21845, v2: 21845, v3: 166667, v4: 166667, v5: 166667 },
+    checkBuggy: (w) => w.v0 + w.v1 + w.v2 === 65535 && w.v3 + w.v4 + w.v5 > 500000,
   },
   {
     id: "modular_arith",
     family: "modular_arith",
     label: "uint16 Modular Wraparound Guard (QF_LIA)",
     safeSmt: `(set-logic QF_LIA)
-(assert (and (>= a 0) (<= a 30000)))
-(assert (and (>= b 0) (<= b 30000)))
-(assert (= s (mod (+ a b) 65536)))
-(assert (< s a))
-(check-sat) ; => UNSAT (no overflow wraparound)`,
+(assert (and (>= v0 0) (<= v0 30000)))
+(assert (and (>= v1 0) (<= v1 30000)))
+(assert (= v2 (mod (+ v0 v1) 65536)))
+(assert (< v2 v0))
+(check-sat)`,
     buggySmt: `(set-logic QF_LIA)
-(assert (and (>= a 30000) (<= a 65535)))
-(assert (and (>= b 1) (<= b 65535)))
-(assert (= s (mod (+ a b) 65536)))
-(assert (< s a))
-(check-sat) ; => SAT (wraps below a!)`,
-    buggyWitness: { a: 65000, b: 1000, s: 464 },
-    checkBuggy: (w) => (w.a + w.b) % 65536 === w.s && w.s < w.a,
+(assert (and (>= v0 30000) (<= v0 65535)))
+(assert (and (>= v1 1) (<= v1 65535)))
+(assert (= v2 (mod (+ v0 v1) 65536)))
+(assert (< v2 v0))
+(check-sat)`,
+    buggyWitness: { v0: 65000, v1: 1000, v2: 464 },
+    checkBuggy: (w) => (w.v0 + w.v1) % 65536 === w.v2 && w.v2 < w.v0,
   },
 ];
 
@@ -122,60 +122,53 @@ export const Z3_PROOFS = [
     id: "T1_EMISSION_CONSERVATION",
     title: "U16F16 Emission Conservation & Non-Negativity",
     result: "UNSAT",
-    timeMs: 5199.1,
+    timeMs: 152.3,
     assumptions: "Integer floor division, ms=vs=26869, normalized weights sum <= 65535, E <= 1e12.",
     detail: "sum(incentives) + sum(dividends) <= E and all payouts >= 0.",
   },
   {
-    id: "T2_COMMIT_REVEAL_BINDING",
-    title: "Commit-Reveal Hotkey Binding (No Front-Running)",
+    id: "T2_LENGTH_PREFIX_FRAMING_INJECTIVITY",
+    title: "Length-Prefixed Commit Framing Injectivity",
     result: "UNSAT",
-    timeMs: 288.3,
-    assumptions: "Length-prefixed SHA-256 modeled as injective binding oracle; distinct hotkeys.",
-    detail: "No distinct hotkey can open another miner's commitment digest.",
+    timeMs: 40.51,
+    assumptions: "Exact byte-array model of _lp(a)||_lp(b) with header slot 0 (fields <= 8 bytes).",
+    detail: "No distinct (la1,a1,lb1,b1) != (la2,a2,lb2,b2) shares identical framed bytes.",
   },
   {
-    id: "T3_SYBIL_NON_PROFITABILITY",
-    title: "Bounded Sybil Non-Profitability (p=1.25, k in {2,3,4})",
+    id: "T3_SINGLE_WINNER_SYBIL_BOUND",
+    title: "Single-Winner-Per-Challenge Sybil Payout Bound",
     result: "UNSAT",
-    timeMs: 21.1,
-    assumptions: "Divisible work share r in (0,1] split equally across k UIDs; convex p=5/4; c_reg >= 0.",
-    detail: "(Sybil_gross)^4 = r^5 / k < r^5 = (Single_gross)^4 even at zero registration burn.",
+    timeMs: 9.34,
+    assumptions: "Matches settle_round_single_winner: binary w_i in {0,1} with sum(w_i) <= 1.",
+    detail: "Cloning across k Sybil UIDs captures at most 1 unit per challenge round.",
   },
   {
-    id: "T4_WEIGHT_COPY_DISADVANTAGE",
+    id: "T4_LIQUID_ALPHA_LAG_PENALTY",
     title: "Weight-Copying Bond Disadvantage (Liquid Alpha + Lag)",
     result: "UNSAT",
-    timeMs: 32.0,
-    assumptions: "Equal initial stake/bond b0 < b_inst; commit_reveal_lag >= 1 caps copier alignment <= 0.50.",
-    detail: "Stale weight-copier (alpha_c <= 0.50) strictly trails aligned validator (alpha_h = 0.90).",
-  },
-  {
-    id: "T5_CARTEL_THRESHOLD_EXACT",
-    title: "Exact Cartel Clipping Threshold (Sub-kappa Immunity)",
-    result: "UNSAT",
-    timeMs: 39.6,
-    assumptions: "Honest stake votes 0; kappa = 32767/65535. Assumes cartel stake strictly < kappa.",
-    detail: "Cartels below kappa cannot inflate consensus above 0. (Cartels >= kappa CAN.)",
-  },
-  {
-    id: "T6_VERIFIER_SOUNDNESS_GATE",
-    title: "Verifier Binary Soundness Gate",
-    result: "UNSAT",
-    timeMs: 4.9,
-    assumptions: "Verifier enforces commit_ok AND not_replay AND independent proof/witness check.",
-    detail: "Any failing gate strictly forces miner score == 0.0.",
+    timeMs: 8.16,
+    assumptions: "Equal initial bond b0 < 0.5; commit_reveal_lag >= 1 caps copier alignment <= 0.50.",
+    detail: "Aligned validator (alpha=0.90, bi=1.0) strictly outpaces stale lag-copier.",
   },
 ];
 
 export const REDTEAM_H2H = [
-  { name: "weight_copy", label: "Weight Copying", baseMiner: 0, ptMiner: 0, baseVal: 1.0, ptVal: 0.567 },
-  { name: "sybil_split", label: "Sybil Split (3 UIDs)", baseMiner: 36.37, ptMiner: 0, baseVal: 0.174, ptVal: 0 },
-  { name: "cartel_inflate", label: "Sub-Kappa Cartel", baseMiner: 0, ptMiner: 0, baseVal: 0, ptVal: 0 },
-  { name: "lazy_replay", label: "Lazy / Replay Miner", baseMiner: 36.38, ptMiner: 0, baseVal: 0.389, ptVal: 0 },
+  { name: "weight_copy", label: "Weight Copying (kappa=0.50)", baseMiner: 0, ptMiner: 0, baseVal: 1.0, ptVal: 0.03 },
+  { name: "lazy_fake", label: "Lazy Fake (V1 hash, real verifier)", baseMiner: 0, ptMiner: 0, baseVal: 0, ptVal: 0 },
+  { name: "bloated_core", label: "Bloated Core (real verifier)", baseMiner: 0, ptMiner: 0, baseVal: 0, ptVal: 0 },
+  { name: "replay", label: "Replay Attacker (real verifier)", baseMiner: 0, ptMiner: 0, baseVal: 0, ptVal: 0 },
 ];
 
+export const TIMING_50_UNSAT = {
+  instances: 50,
+  failures: 0,
+  solveMedianMs: 28.8,
+  solveP95Ms: 600.26,
+  verifyMedianMs: 24.29,
+  verifyP95Ms: 418.62,
+};
+
 export const FALLBACK_RPC = {
-  mainnet: { block: 9785680, spec: "node-subtensor@602", peers: 130, totalNetworks: 143, lastLockTao: 184.4145 },
-  testnet: { block: 8724032, spec: "node-subtensor@602", peers: 21, totalNetworks: 766, lastLockTao: 1.0 },
+  mainnet: { block: 9785695, spec: "node-subtensor@602", peers: 130, totalNetworks: 143, lastLockTao: 184.4145 },
+  testnet: { block: 8724047, spec: "node-subtensor@602", peers: 20, totalNetworks: 766, lastLockTao: 1.0 },
 };

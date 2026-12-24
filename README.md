@@ -1,67 +1,69 @@
-# ProofTensor (`2026 Bittensor Global Hackathon` — Apache-2.0)
+# ProofTensor (`2026 Bittensor Global Hackathon` - Apache-2.0)
 
-**Formal-verification proof-mining subnet for Bittensor.**
-Miners compete via **length-prefixed SHA-256 Commit-Reveal** to solve parameterized, nonce-salted smart-contract & consensus-math SMT-LIB2 invariants interleaved with 10 shuffled decoy assertions. Honest miners return either a **concrete exploitable `SAT` witness** or a **strict minimal `UNSAT` core + Z3 proof-tree S-expression certificate** bound by SHA-256. Validators measure round-trip latency directly on their own wall-clock and verify deterministically in milliseconds—never trusting miner self-reports.
+**Formal-verification proof-mining subnet prototype for Bittensor SDK v11.**
+Miners solve unpredictable, CSPRNG-seeded SMT-LIB2 safety conditions (with opaque randomized variable renaming, entangled decoys, and zero header leaks) via **length-prefixed SHA-256 Commit-Reveal**. Validators independently verify concrete **`SAT` witnesses** by substitution or **irreducible minimal `UNSAT` cores** via deletion-based drop-one Z3 checks, measuring round-trip latency directly on their own wall-clock.
 
-> **Track Target:** Track 1 — Build a Subnet (`$11,000 USDC`, 1st `$7,000 USDC` + Bitstarter incubation fast track), with fallback to Track 2 — Developer Tools & Infrastructure (`$3,000 USDC`, 1st `$1,500 USDC`) if free Testnet TAO cannot be claimed within 48h.
-> **Final Deadline:** `2027-01-20 00:59 KST` (`Jan 19, 2027 23:59 UTC+8`). **Checkpoint #2 (Working Prototype):** `2026-12-26 00:59 KST`.
-> **Current Status (Honest Checkpoint #2 Framing):** Verified local + live TCP HTTP socket working prototype with full Bittensor Testnet `axon` / `dendrite` / `subtensor.set_weights()` implementation (`neurons/miner.py`, `neurons/validator.py`, `scripts/deploy_testnet_subnet.mjs`). Live Testnet `NetUID` registration is **pending free Test TAO** (`1.0 Test TAO` lock cost verified live on `test.finney.opentensor.ai`).
+> **Current Status (Honest Checkpoint #2 Disclosure):** Verified local + live TCP HTTP prototype with **14/14 pytest** (including adversarial Attacks A–D and Bittensor SDK v11 surface compatibility). Neuron code is ported to **Bittensor SDK v11 (`11.3.17`)** (`Wallet`, `Subtensor`, `ServeAxon`, `SetWeights`, `bt.http_auth`). Live Testnet `NetUID` registration and on-chain `SetWeights` TX hash are **pending free Test TAO** (`1.0 Test TAO` lock cost verified live on `test.finney.opentensor.ai`).
+> **Deadlines:** Checkpoint #2 `2026-12-26 00:59 KST` · Final Submission `2027-01-20 00:59 KST` (`Jan 19, 2027 23:59 UTC+8`).
 
 ## 1. Architecture
 
 | Module | Purpose |
 | --- | --- |
-| [`prooftensor/protocol.py`](prooftensor/protocol.py) | `ProofChallengeSynapse` (`bittensor.Synapse` compatible + fallback), 5 parameterized SMT-LIB2 families (`amm_drain`, `vault_inflation`, `reentrancy_guard`, `yuma_fixed_point`, `modular_arith`) interleaved with 10 nonce-shuffled decoy assertions, strict-hex length-prefixed SHA-256 Commit-Reveal (`PROOFTENSOR_COMMIT_V2`) |
-| [`prooftensor/verifier.py`](prooftensor/verifier.py) | Independent deterministic verifier: direct substitution check for `SAT` witnesses; strict minimal `UNSAT` core + balanced Z3 proof-tree S-expression (`pt_a{i}` labels + `false` + rule tokens) + V2 certificate digest + fast core-only Z3 re-check; strictly validates `validator_measured_ms` (miner-reported `solve_ms` is excluded from the scoring API); convex share exponent `p=1.25` |
-| [`prooftensor/yuma_engine.py`](prooftensor/yuma_engine.py) | Integer fixed-point `U16F16` (`65535`-scaled) Yuma Consensus v2 + Liquid Alpha matching `opentensor/subtensor` math, strict emission conservation |
-| [`prooftensor/z3_incentive_proofs.py`](prooftensor/z3_incentive_proofs.py) | 6 bounded-model `Z3 SMT` incentive theorems (`artifacts/z3_proof_report.json`) with explicit threat-model assumptions |
-| [`prooftensor/redteam_bench.py`](prooftensor/redteam_bench.py) | 60-epoch head-to-head comparative benchmark + 20-cell MAP-Elites attack sweep (`artifacts/redteam_benchmark.json`) |
-| [`neurons/miner.py`](neurons/miner.py) | Runnable `--mode localnet`, live TCP HTTP Axon (`--mode http`), and full Bittensor `--mode testnet` (`axon.attach(forward_fn, blacklist_fn, priority_fn)` + `subtensor.serve_axon`) |
-| [`neurons/validator.py`](neurons/validator.py) | Runnable `--mode localnet`, live TCP HTTP E2E (`--mode localnet-http`), and full Bittensor `--mode testnet` (`dendrite.query` commit → reveal with validator wall-clock latency → independent verify → `subtensor.set_weights()`) |
-| [`scripts/deploy_testnet_subnet.mjs`](scripts/deploy_testnet_subnet.mjs) | `@polkadot/api` Testnet `--check`, `--register`, and `--set-weights` extrinsic runner |
-| [`tests/test_prooftensor.py`](tests/test_prooftensor.py) | 11-test `pytest` + `Hypothesis` (200 fuzzed metagraphs) + adversarial certificate/latency/HTTP-TCP E2E suite |
+| [`prooftensor/protocol.py`](prooftensor/protocol.py) | SDK-agnostic `ProofChallengeMessage` (zero v10 `bt.Synapse` import), 5 SMT-LIB2 families with CSPRNG entropy, zero nonce/family comments, opaque `v0..vN` renaming + entangled decoys, external `.smt2` loader, strict-hex Commit-Reveal (`PROOFTENSOR_COMMIT_V2`) |
+| [`prooftensor/verifier.py`](prooftensor/verifier.py) | Direct witness substitution (`SAT`); true **irreducible minimal UNSAT core** via drop-one Z3 minimality checks (no fake `proof_sexpr` string theater or shortness bonus); validator-measured latency only; `settle_round_single_winner` |
+| [`benchmarks/`](benchmarks) | 3 standalone external SMT-LIB2 benchmarks (`erc20_transfer_conservation.smt2`, `amm_rounding_bug_sat.smt2`, `escrow_milestone_unsat.smt2`) |
+| [`prooftensor/yuma_engine.py`](prooftensor/yuma_engine.py) | Integer fixed-point `U16F16` (`65535`-scaled) Yuma Consensus v2 + Liquid Alpha, strict emission conservation |
+| [`prooftensor/z3_incentive_proofs.py`](prooftensor/z3_incentive_proofs.py) | 4 code-faithful bounded-model `Z3 SMT` theorems (no tautologies) |
+| [`prooftensor/redteam_bench.py`](prooftensor/redteam_bench.py) | Real-verifier-backed invalid-miner, Sybil-clone (`k=1,2,3,4,8`), equal-`kappa=32767` weight-copy lag benchmark, and 50-UNSAT same-environment timing report |
+| [`neurons/miner.py`](neurons/miner.py) | `--mode localnet`, `--mode http`, and Bittensor v11 `--mode testnet` (`ServeAxon` + `bt.http_auth.verify`) |
+| [`neurons/validator.py`](neurons/validator.py) | `--mode localnet`, `--mode localnet-http`, and Bittensor v11 `--mode testnet` (`bt.http_auth.sign` + `SetWeights` + CSPRNG challenges) |
+| [`requirements.txt`](requirements.txt) | Pinned dependencies (`z3-solver`, `pytest`, `hypothesis`, `bittensor==11.3.17`) |
 
-## 2. Verified Results
+## 2. Verified Results (Freshly Measured 2026-12-24)
 
-- **`pytest tests/test_prooftensor.py`:** **11/11 passed (`8.83s`)** — covers all 5 families (SAT + UNSAT minimal cores), V1 challenge-hash forgery & bloated-core rejection, spoofed/NaN/negative latency rejection, malformed witness/salt rejection, `ProofChallengeSynapse` round-trip, live TCP HTTP Axon E2E, `Z3 6/6`, 200-example `Hypothesis` fuzzing, and 20-cell MAP-Elites.
-- **Live TCP HTTP Axon E2E (`5` rounds, `3` live HTTP miner sockets):**
-  - `honest` = `4.545` (`weight = 65535`, `incentive = 409994`), `lazy_fake` = `0.0` (`EMPTY_UNSAT_CORE`), `replay` = `0.0`, `conservation_ok = True`
-  - **Measured asymmetric speedup (UNSAT rounds):** avg full solve RTT **`113.93 ms`** vs minimal core-only verify **`19.10 ms`** (`5.96×` faster; cores `5/15`, `3/15`, `4/14`)
-- **Differential Oracle (`Python ≡ TypeScript` `U16F16`):** **`200/200 EXACT_MATCH`**, `mismatches = 0`, `fast-check = 200` runs
-- **`Z3 SMT` Bounded-Model Incentive Proofs:** **6/6 `[UNSAT]` proved**
-  1. `T1_EMISSION_CONSERVATION` — `sum(incentives) + sum(dividends) <= E`, non-negative payouts (`E <= 1e12`).
-  2. `T2_COMMIT_REVEAL_BINDING` — distinct hotkey cannot open another miner's SHA-256 commitment (under ideal collision-resistant hash axiom).
-  3. `T3_SYBIL_NON_PROFITABILITY` — convex exponent `p=1.25` makes `k ∈ {2,3,4}` splitting strictly unprofitable even at `c_reg = 0`.
-  4. `T4_WEIGHT_COPY_DISADVANTAGE` — stale weight-copier (`commit_reveal_lag >= 1`, `alpha_c <= 0.50`) strictly trails aligned validator (`alpha_h = 0.90`).
-  5. `T5_CARTEL_THRESHOLD_EXACT` — exact `kappa = 32767/65535` threshold: cartel stake `< kappa` cannot inflate consensus above `0`.
-  6. `T6_VERIFIER_SOUNDNESS_GATE` — failing commitment, replay, or proof check always yields `score == 0.0`.
-- **Comparative Red-Team Benchmark (`60` epochs, `25%` attacker stake):**
-  - `weight_copy`: `ValROI/stake` **`1.000×` → `0.567×`**
-  - `sybil_split`: `MinerAtk%` **`36.37%` → `0.00%`**, `ValROI/stake` `0.174×` → `0.000×`
-  - `cartel_inflate`: `MinerAtk%` `0.00%`, `ValROI/stake` `0.000×`
-  - `lazy_replay`: `MinerAtk%` **`36.38%` → `0.00%`**, `ValROI/stake` `0.389×` → `0.000×`
-  - `MAP-Elites (stake 0.10..0.48, 20 cells)`: worst-case ProofTensor `atk_miner = 0.0%`, worst-case `ValROI = 0.666×`
+- **`pytest tests/test_prooftensor.py`:** **14/14 passed (`20.65s`)** — covers Attacks A–D, all 5 families (SAT + minimal UNSAT cores), 3 external `.smt2` benchmarks, Bittensor v11 SDK mock surface, latency spoofing/NaN/negative rejection, replay/malformed inputs, `Hypothesis` 200-example fuzzing, live TCP HTTP E2E, Z3 4/4, and real-verifier red-team bench.
+- **Independent Attack Reproduction (`prooftensor_attack.py`):**
+  - **Attack A (no-solver fake proof tree):** `100/100 accepted` → **`0/100 accepted`** (honest valid `8/8` on all 5 families)
+  - **Attack B (bloated `N-1` core):** `5/5 accepted` → **`0/5 accepted`** (and `aux_` filter fails because zero `aux_` labels exist)
+  - **Attack C (nonce/status header leak):** `500/500 predicted` → **`0/500 nonce headers leaked`**
+  - **Attack D (Sybil cloning `k=1,2,3,4,8`):** when honest commits first (`10ms` vs clone `15ms`), attacker captures **`0.0%`** across all `k`. *(Under exact equal-latency `20.0ms` random tie-break, `k` clones still share the single prize lottery; eliminating equal-latency Sybil probability requires per-miner independent challenge instances on the mainnet roadmap.)*
+- **Real-Verifier Red-Team Benchmark (`artifacts/redteam_benchmark.json`):**
+  - Invalid miners (`10` rounds, zero hardcoding): `lazy_fake` **`10/10` rejected**, `bloated_core` **`10/10` rejected**, `replay` **`10/10` rejected** → `honest` **`100.0%`**, attackers **`0.0%`**.
+  - Weight-copy lag comparison (equal `kappa = 32767` / 50%): `no_lag + static alpha` **`1.000×` ValROI/stake** → `lag=1 + Liquid Alpha` **`0.030×`**.
+  - Same-environment timing (`50` UNSAT instances, plain Z3, no HTTP RTT, `0/50` failures): solve+minimize median **`28.80 ms`** (`p95 = 600.26 ms`) vs minimal-core drop-one verify median **`24.29 ms`** (`p95 = 418.62 ms`).
+- **`Z3 SMT` Code-Faithful Theorems (`4/4 UNSAT`):**
+  1. `T1_EMISSION_CONSERVATION` (`152.3 ms`)
+  2. `T2_LENGTH_PREFIX_FRAMING_INJECTIVITY` (`40.51 ms`, byte-array model of `_lp(a)||_lp(b)`, fields ≤ 8 bytes)
+  3. `T3_SINGLE_WINNER_SYBIL_BOUND` (`9.34 ms`, matches `settle_round_single_winner`)
+  4. `T4_LIQUID_ALPHA_LAG_PENALTY` (`8.16 ms`)
+- **Differential Oracle (`Python ≡ TypeScript` `U16F16`):** **`200/200 EXACT_MATCH`**, `mismatches = 0`, `fast-check = 200` runs.
 
-## 3. Honest Scope & Limitations
-- Z3 theorems prove safety strictly **within the stated bounded formal assumptions** (e.g., cartel stake `< kappa`, idealized SHA-256 binding). They do **not** claim immunity against `>= 50%` stake takeover or arbitrary off-chain collusion.
-- UNSAT verification currently checks Z3 `proof=True` S-expression structural integrity + `pt_a{i}` core bindings + fast core-only Z3 re-check. At production mainnet scale, this verification slot is designed to swap to a standalone external proof checker (e.g., Alethe/`carcara` or LFSC).
-- Live Testnet `NetUID` registration and live on-chain `set_weights` TX hash are **pending Test TAO** on public SS58 `5GBjP6T8Dd3PrBwSAjy7mR4BkiPyeeEuuBMypAiX6cSJVStq`.
+## 3. Honest Scope & Known Limitations
+- UNSAT verification checks **irreducible minimal UNSAT cores by re-solving with Z3** — not standalone deductive proof-kernel checking (Alethe/`carcara` remains future mainnet work).
+- `bittensor==11.3.17` (`bittensor-core`) publishes binary wheels for Linux/macOS; Windows users run local/HTTP verification directly and use Linux/WSL2 for live `--mode testnet` execution.
+- Single-winner-per-challenge stops multi-UID cloning when the honest solver submits first, but does not by itself eliminate equal-latency random tie-break lotteries; per-miner unique challenge instances are planned next.
+- Z3 theorems verify strictly within stated assumptions and do **not** claim immunity against `>= 50%` stake takeover or arbitrary off-chain collusion.
 
-## 4. Quickstart
-```powershell
-# Full verification suite (11 tests + 200 Hypothesis fuzz examples)
-D:\Tools\py-championship\Scripts\python.exe -m pytest tests/test_prooftensor.py -v
+## 4. Quickstart (Cross-Platform)
+```bash
+# Install core verification dependencies (use Linux/macOS for bittensor==11.3.17)
+pip install z3-solver pytest hypothesis
 
-# Live TCP HTTP Axon E2E (3 real local TCP miner servers)
-D:\Tools\py-championship\Scripts\python.exe neurons/validator.py --mode localnet-http --rounds 5
+# Run full 14-test adversarial & fuzz suite
+pytest tests/test_prooftensor.py -v
 
-# Differential oracle (Python === TypeScript + 200 fast-check runs)
-node scripts/differential_oracle.mjs
+# Run live TCP HTTP Axon E2E (3 local miner sockets, zero cost)
+python neurons/validator.py --mode localnet-http --rounds 5
 
-# Testnet (after claiming Test TAO & registering NetUID)
-node scripts/deploy_testnet_subnet.mjs --register
+# Run real-verifier red-team & 50-UNSAT same-env timing benchmark
+python -m prooftensor.redteam_bench
+
+# Live Bittensor v11 Testnet (Linux/macOS with Test TAO & registered NetUID)
+pip install -r requirements.txt
+python neurons/miner.py --mode testnet --netuid <NETUID> --external-ip <PUBLIC_IP> --port 8091
 python neurons/validator.py --mode testnet --netuid <NETUID> --subtensor.network test
 ```
 
 ## 5. License
-Apache License, Version 2.0 ([`LICENSE`](LICENSE)). Zero secrets or wallet keys are committed (`.testnet_wallets/` and `.env` are strictly gitignored).
+Apache License, Version 2.0 ([`LICENSE`](LICENSE)). Zero secrets or wallet keys are committed.
