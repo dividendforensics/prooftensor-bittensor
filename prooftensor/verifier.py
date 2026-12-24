@@ -171,6 +171,17 @@ def _check_unsat_core_independently(
             if pos != drop_pos:
                 s_sub.add(assertions[idx])
         res_sub = s_sub.check()
+        if res_sub == z3.unknown:
+            # Soundness-preserving bounded witness search: if S \ {drop} is SAT inside a
+            # finite box, it is strictly SAT overall (extra bounds never create fake models).
+            s_box = z3.Solver()
+            s_box.set("timeout", drop_timeout)
+            for pos, idx in enumerate(unsat_core_indices):
+                if pos != drop_pos:
+                    s_box.add(assertions[idx])
+            for v in challenge.variables:
+                s_box.add(z3.Int(v) >= -250_000, z3.Int(v) <= 250_000)
+            res_sub = s_box.check()
         if res_sub == z3.unsat:
             return False, f"CORE_NOT_MINIMAL:redundant_{drop_idx}", len(unsat_core_indices), total_n
         if res_sub != z3.sat:

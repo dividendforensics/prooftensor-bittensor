@@ -350,3 +350,35 @@ def test_real_verifier_redteam_bench() -> None:
     assert inv["incentive_share_pct"][1:] == [0.0, 0.0, 0.0]
     me = run_map_elites_redteam()
     assert me["grid_cells"] == 10 and me["kappa"] == 32767
+
+
+def test_cli_subcommands_verify_prove_audit_and_e2e(capsys) -> None:
+    import json
+    from prooftensor.cli import main as cli_main
+
+    # verify UNSAT external benchmark
+    assert cli_main(["verify", str(ROOT / "benchmarks" / "erc20_transfer_conservation.smt2"), "--json"]) == 0
+    ver_unsat = json.loads(capsys.readouterr().out)
+    assert ver_unsat["valid"] and ver_unsat["status"] == "UNSAT"
+    assert ver_unsat["reason"].startswith("MINIMAL_UNSAT_CORE_VERIFIED:")
+
+    # verify SAT external benchmark
+    assert cli_main(["verify", str(ROOT / "benchmarks" / "amm_rounding_bug_sat.smt2"), "--json"]) == 0
+    ver_sat = json.loads(capsys.readouterr().out)
+    assert ver_sat["valid"] and ver_sat["status"] == "SAT" and ver_sat["reason"] == "WITNESS_VERIFIED"
+
+    # prove 4/4 Z3 code-faithful theorems
+    assert cli_main(["prove", "--json"]) == 0
+    prove_out = json.loads(capsys.readouterr().out)
+    assert prove_out["all_unsat"] and prove_out["proved"] == 4
+
+    # audit-yuma equal-kappa lag comparison
+    assert cli_main(["audit-yuma", "--epochs", "20", "--json"]) == 0
+    yuma_out = json.loads(capsys.readouterr().out)
+    assert yuma_out["lag1_liquid_alpha"]["kappa"] == 32767
+    assert yuma_out["no_lag_static_alpha"]["kappa"] == 32767
+
+    # e2e live TCP HTTP commit-reveal epoch
+    assert cli_main(["e2e", "--rounds", "3", "--json"]) == 0
+    e2e_out = json.loads(capsys.readouterr().out)
+    assert e2e_out["conservation_ok"] and e2e_out["weights_u16"] == [U16_MAX, 0, 0]
