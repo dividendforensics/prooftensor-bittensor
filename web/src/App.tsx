@@ -263,12 +263,12 @@ export default function App() {
         <img className="hero-bg" src="./assets/hero.jpg" alt="ProofTensor Lattice" />
         <div className="hero-scrim" />
         <div className="hero-content">
-          <div className="eyebrow">2026 Bittensor Global Hackathon · Track 1 ($7,000 USDC 1st)</div>
-          <h1>Mine Z3 Proofs. Verify in Milliseconds.</h1>
+          <div className="eyebrow">2026 Bittensor Global Hackathon · Track 2 (Tools &amp; Infrastructure · $1,500 1st)</div>
+          <h1>Verify Subnet Proofs &amp; Incentives. Zero NetUID Required.</h1>
           <p>
-            Unlike subjective LLM subnets vulnerable to weight-copying and collusion, ProofTensor turns
-            NP-hard smart-contract &amp; consensus invariant checking into a deterministic, commit-reveal
-            digital commodity backed by bounded-model Z3 SMT proofs and a bit-exact U16F16 Yuma v2 oracle.
+            ProofTensor is an open-source Python CLI and web DevKit for Bittensor SDK v11 builders:
+            independent SAT witness &amp; irreducible minimal UNSAT-core verification, a bit-exact U16F16
+            Yuma v2 oracle, a real-verifier red-team harness, and a zero-dependency Subtensor RPC reader.
           </p>
           <div className="controls" style={{ marginBottom: 0 }}>
             <button className="btn primary" onClick={() => setTab("lab")}>
@@ -278,7 +278,7 @@ export default function App() {
               Inspect 4/4 Z3 Proofs
             </button>
             <button className="btn ghost" onClick={() => setTab("testnet")}>
-              Testnet NetUID Gate
+              CLI DevKit &amp; Live RPC
             </button>
           </div>
         </div>
@@ -314,7 +314,7 @@ export default function App() {
           3. Yuma v2 + Red-Team Bench
         </button>
         <button className={`tab ${tab === "testnet" ? "active" : ""}`} onClick={() => setTab("testnet")}>
-          4. Live RPC &amp; Testnet Gate
+          4. Live Subtensor RPC &amp; CLI DevKit
         </button>
       </nav>
 
@@ -579,10 +579,11 @@ export default function App() {
 
       {tab === "testnet" && (
         <section className="card">
-          <h2>Live Bittensor Subtensor RPC &amp; Track 1 Testnet Gate</h2>
+          <h2>Live Bittensor Subtensor RPC &amp; Track 2 CLI DevKit</h2>
           <p className="card-sub">
-            Queried directly via pure-Python <code>twox128</code> + <code>state_getStorage</code> (<code>prooftensor/subtensor_rpc.py</code>).
-            Zero private keys are exposed or committed.
+            Zero-dependency pure-Python <code>twox128</code> + <code>state_getStorage</code> reader bundled inside
+            the <code>prooftensor</code> developer CLI (<code>python -m prooftensor rpc</code>). No Testnet{" "}
+            <code>NetUID</code> required.
           </p>
           <div className="grid-2">
             <div className="miner-card">
@@ -628,20 +629,24 @@ export default function App() {
           </div>
 
           <pre className="code" style={{ marginTop: 14 }}>
-{`# 1. Request free Test TAO (min 1.0 TAO lock cost; recommend 5.0 TAO) in Bittensor Discord / HackQuest TG
-#    Address: ${PUBLIC_OWNER_SS58}
-# 2. Check balance & register live Testnet NetUID:
-node scripts/deploy_testnet_subnet.mjs --check
-node scripts/deploy_testnet_subnet.mjs --register
-# 3. Localnet zero-cost commit-reveal epoch (verified PASS: honest=65535, attackers=0):
-python neurons/validator.py --mode localnet --rounds 5`}
+{`# Install core verification & CLI toolkit (Apache-2.0)
+pip install z3-solver pytest hypothesis
+
+# 6 Track 2 developer subcommands (zero Testnet NetUID required):
+python -m prooftensor rpc --json                                            # Live Finney/Testnet storage reader
+python -m prooftensor verify benchmarks/erc20_transfer_conservation.smt2   # CI-ready SAT / minimal-UNSAT verifier
+python -m prooftensor audit-yuma --epochs 60 --json                        # Equal-kappa Yuma v2 + Liquid Alpha audit
+python -m prooftensor prove --json                                         # 4 code-faithful Z3 SMT theorems
+python -m prooftensor redteam --json                                       # Real-verifier invalid-miner & timing suite
+python -m prooftensor e2e --rounds 5 --json                                # Live TCP HTTP commit-reveal E2E`}
           </pre>
 
           <div className="note-box">
-            <strong>Bittensor SDK v11 &amp; Honest Roadmap:</strong> Neurons are ported to SDK v11
-            (<code>Wallet</code>, <code>Subtensor</code>, <code>ServeAxon</code>, <code>SetWeights</code>,{" "}
-            <code>bt.http_auth</code>). Full deductive proof-kernel checking (Alethe/carcara) and per-miner
-            independent challenge instances remain on the mainnet roadmap.
+            <strong>Track 2 Focus &amp; Honest Roadmap:</strong> ProofTensor ships directly as a standalone
+            verification, auditing, and RPC developer toolkit for Bittensor SDK v11 (<code>Wallet</code>,{" "}
+            <code>Subtensor</code>, <code>ServeAxon</code>, <code>SetWeights</code>, <code>bt.http_auth</code>).
+            Full deductive proof-kernel checking (Alethe/carcara) and per-miner unique challenge instances
+            remain on the roadmap.
           </div>
         </section>
       )}

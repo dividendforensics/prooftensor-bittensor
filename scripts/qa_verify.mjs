@@ -76,8 +76,8 @@ try {
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(qaDir, "03_desktop_yuma.png"), fullPage: true });
 
-  // Tab 4: Live RPC & Testnet Gate
-  await page.getByRole("button", { name: "4. Live RPC & Testnet Gate" }).click();
+  // Tab 4: Live Subtensor RPC & CLI DevKit
+  await page.getByRole("button", { name: "4. Live Subtensor RPC & CLI DevKit" }).click();
   await page.waitForTimeout(400);
   await ctx.close();
 
