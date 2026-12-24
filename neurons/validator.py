@@ -1,39 +1,37 @@
 # Copyright 2026 Antigravity Clean-Room Contributors
 # Licensed under the Apache License, Version 2.0
 #
-# ProofTensor Validator:
-# - --mode localnet      : zero-cost in-process commit-reveal epoch
-# - --mode localnet-http : real TCP HTTP socket E2E across 3 live miner Axon servers
-#                          (with optional --testnet-submit-via-node bridge for setWeights)
-# - --mode testnet       : full Bittensor Dendrite commit -> reveal -> independent verify ->
-#                          U16F16 Yuma v2 audit -> subtensor.set_weights() on-chain loop
+# ProofTensor Validator (Bittensor SDK v11 compatible):
+# - --mode localnet      : zero-cost in-process commit-reveal epoch (single-winner per challenge)
+# - --mode localnet-http : real TCP HTTP socket E2E across 3 live miner servers
+# - --mode testnet       : Bittensor v11 Wallet + Subtensor + Metagraph + bt.http_auth.sign
+#                          HTTP commit/reveal + minimal UNSAT core verification + SetWeights intent
 #
-# SECURITY INVARIANT: Latency is ALWAYS measured by the validator's own wall-clock around
-# the commit RPC round-trip (`validator_measured_ms`). Miner-reported solve times are NEVER read.
+# SECURITY INVARIANTS:
+# - Challenge entropy ALWAYS uses CSPRNG (`secrets.token_bytes(32)`), never public block numbers.
+# - Latency is ALWAYS measured by validator wall-clock around the commit round-trip.
+# - Round reward uses `settle_round_single_winner` so cloning one solution across k UIDs never
+#   multiplies attacker share.
 
 from __future__ import annotations
 
 import argparse
 import json
-import subprocess
+import secrets
 import sys
 import threading
 import time
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from neurons.miner import ProofTensorMiner, create_http_axon_server
-from prooftensor.protocol import (
-    ALL_FAMILIES,
-    ProofChallengeSynapse,
-    deserialize_result_dict,
-    generate_challenge,
-)
-from prooftensor.verifier import verify_submission
+from prooftensor.protocol import ALL_FAMILIES, generate_challenge
+from prooftensor.verifier import settle_round_single_winner
 from prooftensor.yuma_engine import U16_MAX, YumaParams, run_yuma_epoch
 
 
@@ -44,7 +42,23 @@ def _normalize_u16_weights(totals: list[float]) -> list[int]:
     return [int(round(t / s_sum * U16_MAX)) for t in totals]
 
 
-def run_localnet_epoch(nonce_base: int = 1000, rounds: int = 5) -> dict:
+def _http_post_json(
+    url: str,
+    payload: dict,
+    *,
+    headers: dict[str, str] | None = None,
+    timeout_s: float = 10.0,
+) -> dict:
+    raw = json.dumps(payload).encode("utf-8")
+    req_headers = {"Content-Type": "application/json"}
+    if headers:
+        req_headers.update(headers)
+    req = urllib.request.Request(url, data=raw, headers=req_headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def run_localnet_epoch(rounds: int = 5) -> dict:
     """Runs an end-to-end commit-reveal epoch with 3 miners (honest, lazy_fake, replay)."""
     miners = [
         ProofTensorMiner("5HonestMiner0000000000000000000000000000000001", behavior="honest"),
@@ -57,7 +71,7 @@ def run_localnet_epoch(nonce_base: int = 1000, rounds: int = 5) -> dict:
 
     for r_idx in range(rounds):
         fam = ALL_FAMILIES[r_idx % len(ALL_FAMILIES)]
-        ch = generate_challenge(fam, nonce=nonce_base + r_idx, expect_sat=(r_idx % 2 == 1))
+        ch = generate_challenge(fam, expect_sat=(r_idx % 2 == 1))
 
         # Phase 1: Commit (validator measures wall-clock latency per miner!)
         commits: list[dict] = []
@@ -69,39 +83,38 @@ def run_localnet_epoch(nonce_base: int = 1000, rounds: int = 5) -> dict:
             commits.append(c)
             measured_ms.append(dt_ms)
 
-        # Phase 2: Reveal & Independent Deterministic Verification
+        # Phase 2: Reveal & single-winner settlement
         reveals = [m.handle_reveal(ch.challenge_id) for m in miners]
-        scores = []
-        verdicts = []
-        core_ratios = []
-        for idx, m in enumerate(miners):
-            vr = verify_submission(
-                challenge=ch,
-                hotkey_ss58=m.hotkey_ss58,
-                commitment_hex=commits[idx]["commitment_hex"],
-                salt_hex=reveals[idx].get("salt_hex", ""),
-                status=reveals[idx].get("status", ""),
-                witness=reveals[idx].get("witness"),
-                unsat_core_indices=reveals[idx].get("unsat_core_indices"),
-                proof_sexpr=reveals[idx].get("proof_sexpr", ""),
-                proof_digest=reveals[idx].get("proof_digest", ""),
-                validator_measured_ms=measured_ms[idx],
-                used_commitments=used_commits,
-            )
-            totals[idx] += vr.score
-            scores.append(round(vr.score, 4))
-            verdicts.append(vr.reason)
-            core_ratios.append(f"{vr.core_size}/{vr.total_assertions}" if vr.core_size else "-")
+        subs = [
+            {
+                "hotkey_ss58": m.hotkey_ss58,
+                "commitment_hex": commits[i]["commitment_hex"],
+                "salt_hex": reveals[i].get("salt_hex", ""),
+                "status": reveals[i].get("status", ""),
+                "witness": reveals[i].get("witness"),
+                "unsat_core_indices": reveals[i].get("unsat_core_indices"),
+                "proof_digest": reveals[i].get("proof_digest", ""),
+                "validator_measured_ms": measured_ms[i],
+            }
+            for i, m in enumerate(miners)
+        ]
+        scores, verdicts, vrs = settle_round_single_winner(
+            ch,
+            subs,
+            used_commitments=used_commits,
+            tie_break_seed=secrets.token_bytes(16),
+        )
+        for i in range(len(miners)):
+            totals[i] += scores[i]
         round_logs.append({
             "round": r_idx,
-            "family": fam,
             "challenge_id": ch.challenge_id,
             "expected": ch.expected_status,
             "total_assertions": ch.total_assertions,
             "validator_measured_ms": [round(x, 2) for x in measured_ms],
+            "verify_ms": [round(vr.verify_ms, 2) for vr in vrs],
             "scores": scores,
             "verdicts": verdicts,
-            "core_ratios": core_ratios,
         })
 
     norm_w = _normalize_u16_weights(totals)
@@ -114,6 +127,7 @@ def run_localnet_epoch(nonce_base: int = 1000, rounds: int = 5) -> dict:
     )
     return {
         "transport": "in_process_localnet",
+        "settlement": "single_winner_per_challenge",
         "miners": ["honest", "lazy_fake", "replay"],
         "rounds": rounds,
         "totals": [round(t, 4) for t in totals],
@@ -124,20 +138,8 @@ def run_localnet_epoch(nonce_base: int = 1000, rounds: int = 5) -> dict:
     }
 
 
-def _http_post_json(url: str, payload: dict, timeout_s: float = 10.0) -> dict:
-    raw = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=raw,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-def run_localnet_http_epoch(nonce_base: int = 2000, rounds: int = 5) -> dict:
-    """Boots 3 real TCP HTTP Axon servers and executes full network Commit-Reveal-Verify-Yuma."""
+def run_localnet_http_epoch(rounds: int = 5) -> dict:
+    """Boots 3 real TCP HTTP miner servers and executes full Commit-Reveal-Verify-Settle-Yuma."""
     miners = [
         ProofTensorMiner("5HonestHttpMiner000000000000000000000000000001", behavior="honest"),
         ProofTensorMiner("5LazyHttpMiner00000000000000000000000000000002", behavior="lazy_fake"),
@@ -153,16 +155,13 @@ def run_localnet_http_epoch(nonce_base: int = 2000, rounds: int = 5) -> dict:
         used_commits: set[str] = set()
         totals = [0.0] * len(miners)
         round_logs = []
-        unsat_commit_ms: list[float] = []
-        unsat_verify_ms: list[float] = []
 
         for r_idx in range(rounds):
             fam = ALL_FAMILIES[r_idx % len(ALL_FAMILIES)]
-            ch = generate_challenge(fam, nonce=nonce_base + r_idx, expect_sat=(r_idx % 2 == 1))
+            ch = generate_challenge(fam, expect_sat=(r_idx % 2 == 1))
             commit_req = {
                 "challenge_id": ch.challenge_id,
                 "family": ch.family,
-                "nonce": ch.nonce,
                 "smtlib2": ch.smtlib2,
                 "variables": ch.variables,
                 "bit_width": ch.bit_width,
@@ -170,7 +169,6 @@ def run_localnet_http_epoch(nonce_base: int = 2000, rounds: int = 5) -> dict:
                 "total_assertions": ch.total_assertions,
             }
 
-            # Phase 1: Live TCP HTTP Commit with validator-side wall-clock RTT measurement
             commits: list[dict] = []
             measured_ms: list[float] = []
             for url in base_urls:
@@ -180,44 +178,38 @@ def run_localnet_http_epoch(nonce_base: int = 2000, rounds: int = 5) -> dict:
                 commits.append(c)
                 measured_ms.append(dt_ms)
 
-            # Phase 2: Live TCP HTTP Reveal & Independent Deterministic Verification
             reveals = [
                 _http_post_json(f"{url}/prooftensor/reveal", {"challenge_id": ch.challenge_id})
                 for url in base_urls
             ]
-            scores = []
-            verdicts = []
-            verify_times = []
-            for idx, m in enumerate(miners):
-                vr = verify_submission(
-                    challenge=ch,
-                    hotkey_ss58=m.hotkey_ss58,
-                    commitment_hex=commits[idx]["commitment_hex"],
-                    salt_hex=reveals[idx].get("salt_hex", ""),
-                    status=reveals[idx].get("status", ""),
-                    witness=reveals[idx].get("witness"),
-                    unsat_core_indices=reveals[idx].get("unsat_core_indices"),
-                    proof_sexpr=reveals[idx].get("proof_sexpr", ""),
-                    proof_digest=reveals[idx].get("proof_digest", ""),
-                    validator_measured_ms=measured_ms[idx],
-                    used_commitments=used_commits,
-                )
-                totals[idx] += vr.score
-                scores.append(round(vr.score, 4))
-                verdicts.append(vr.reason)
-                verify_times.append(round(vr.verify_ms, 2))
-                if idx == 0 and ch.expected_status == "UNSAT" and vr.valid:
-                    unsat_commit_ms.append(measured_ms[idx])
-                    unsat_verify_ms.append(vr.verify_ms)
-
+            subs = [
+                {
+                    "hotkey_ss58": m.hotkey_ss58,
+                    "commitment_hex": commits[i]["commitment_hex"],
+                    "salt_hex": reveals[i].get("salt_hex", ""),
+                    "status": reveals[i].get("status", ""),
+                    "witness": reveals[i].get("witness"),
+                    "unsat_core_indices": reveals[i].get("unsat_core_indices"),
+                    "proof_digest": reveals[i].get("proof_digest", ""),
+                    "validator_measured_ms": measured_ms[i],
+                }
+                for i, m in enumerate(miners)
+            ]
+            scores, verdicts, vrs = settle_round_single_winner(
+                ch,
+                subs,
+                used_commitments=used_commits,
+                tie_break_seed=secrets.token_bytes(16),
+            )
+            for i in range(len(miners)):
+                totals[i] += scores[i]
             round_logs.append({
                 "round": r_idx,
-                "family": fam,
                 "challenge_id": ch.challenge_id,
                 "expected": ch.expected_status,
                 "total_assertions": ch.total_assertions,
                 "validator_measured_rtt_ms": [round(x, 2) for x in measured_ms],
-                "verify_ms": verify_times,
+                "verify_ms": [round(vr.verify_ms, 2) for vr in vrs],
                 "scores": scores,
                 "verdicts": verdicts,
             })
@@ -232,6 +224,7 @@ def run_localnet_http_epoch(nonce_base: int = 2000, rounds: int = 5) -> dict:
         )
         return {
             "transport": "live_tcp_http_axon",
+            "settlement": "single_winner_per_challenge",
             "endpoints": base_urls,
             "miners": ["honest", "lazy_fake", "replay"],
             "rounds": rounds,
@@ -239,12 +232,6 @@ def run_localnet_http_epoch(nonce_base: int = 2000, rounds: int = 5) -> dict:
             "weights_u16": norm_w,
             "incentives": yuma.incentives,
             "conservation_ok": yuma.conservation_ok,
-            "avg_unsat_full_solve_rtt_ms": round(
-                sum(unsat_commit_ms) / max(1, len(unsat_commit_ms)), 2
-            ),
-            "avg_unsat_core_verify_ms": round(
-                sum(unsat_verify_ms) / max(1, len(unsat_verify_ms)), 2
-            ),
             "round_logs": round_logs,
         }
     finally:
@@ -253,22 +240,7 @@ def run_localnet_http_epoch(nonce_base: int = 2000, rounds: int = 5) -> dict:
             s.server_close()
 
 
-def _submit_weights_via_node(netuid: int, uids: list[int], weights_u16: list[int]) -> None:
-    cmd = [
-        "node",
-        str(ROOT / "scripts" / "deploy_testnet_subnet.mjs"),
-        "--set-weights",
-        "--netuid",
-        str(netuid),
-        "--uids",
-        ",".join(str(u) for u in uids),
-        "--weights",
-        ",".join(str(w) for w in weights_u16),
-    ]
-    subprocess.run(cmd, check=True)
-
-
-def run_testnet_validator_loop(
+def run_testnet_validator_v11(
     *,
     netuid: int,
     wallet_name: str,
@@ -277,113 +249,114 @@ def run_testnet_validator_loop(
     rounds: int,
     max_epochs: int = 0,
 ) -> None:
-    """Full live Bittensor Testnet Validator loop: query -> commit -> reveal -> verify -> set_weights."""
+    """Full Bittensor SDK v11 validator loop: http_auth signed commit/reveal + SetWeights intent."""
     import bittensor as bt  # type: ignore
 
-    wallet = bt.wallet(name=wallet_name, hotkey=wallet_hotkey)
-    subtensor = bt.subtensor(network=network)
-    metagraph = subtensor.metagraph(netuid)
-    dendrite = bt.dendrite(wallet=wallet)
+    wallet = bt.Wallet(name=wallet_name, hotkey=wallet_hotkey)
+    sub = bt.Subtensor(network=network)
+    my_hotkey = wallet.hotkey.ss58_address
     used_commits: set[str] = set()
     epoch = 0
 
-    print(
-        f"[ProofTensor Validator] Connected netuid={netuid} network={network} "
-        f"hotkey={wallet.hotkey.ss58_address} n={metagraph.n.item()}"
-    )
+    print(f"[ProofTensor v11 Validator] netuid={netuid} network={network} hotkey={my_hotkey}")
 
     while True:
         epoch += 1
-        metagraph.sync(subtensor=subtensor)
-        block = int(subtensor.get_current_block())
-        active_uids = [
-            uid for uid in range(int(metagraph.n.item()))
-            if metagraph.axons[uid].is_serving and metagraph.hotkeys[uid] != wallet.hotkey.ss58_address
+        metagraph = sub.subnets.metagraph(netuid)
+        active_neurons: list[Any] = [
+            n for n in metagraph.neurons
+            if getattr(n, "axon", None) and n.hotkey != my_hotkey
         ]
-        if not active_uids:
-            print(f"[epoch={epoch} block={block}] No active serving miners found; waiting 12s...")
+        if not active_neurons:
+            print(f"[epoch={epoch}] No active serving miners found; waiting 12s...")
             if max_epochs > 0 and epoch >= max_epochs:
                 break
             time.sleep(12)
             continue
 
-        totals = [0.0] * len(active_uids)
+        totals = [0.0] * len(active_neurons)
         for r_idx in range(rounds):
             fam = ALL_FAMILIES[(epoch * rounds + r_idx) % len(ALL_FAMILIES)]
-            ch = generate_challenge(fam, nonce=block * 100 + r_idx)
+            ch = generate_challenge(fam)  # CSPRNG entropy; never uses public block number!
+            commit_body = {
+                "challenge_id": ch.challenge_id,
+                "family": ch.family,
+                "smtlib2": ch.smtlib2,
+                "variables": ch.variables,
+                "bit_width": ch.bit_width,
+                "timeout_ms": ch.timeout_ms,
+                "total_assertions": ch.total_assertions,
+            }
+            commit_bytes = json.dumps(commit_body).encode("utf-8")
 
-            # Phase 1: Commit (validator measures wall-clock latency per UID!)
-            commit_resps: list[dict] = []
+            commits: list[dict] = []
             measured_ms: list[float] = []
-            commit_syn = ProofChallengeSynapse(
-                challenge_id=ch.challenge_id,
-                family=ch.family,
-                smtlib2=ch.smtlib2,
-                phase="commit",
-            )
-            for uid in active_uids:
-                t0 = time.perf_counter()
-                resp_list = dendrite.query(
-                    axons=[metagraph.axons[uid]],
-                    synapse=commit_syn,
-                    timeout=max(3.0, ch.timeout_ms / 1000.0 + 1.5),
+            for n in active_neurons:
+                url = f"http://{n.axon}/prooftensor/commit"
+                auth_headers = bt.http_auth.sign(
+                    wallet,
+                    method="POST",
+                    path="/prooftensor/commit",
+                    body=commit_bytes,
+                    receiver_ss58=n.hotkey,
                 )
+                t0 = time.perf_counter()
+                try:
+                    c = _http_post_json(
+                        url,
+                        commit_body,
+                        headers=auth_headers,
+                        timeout_s=max(3.0, ch.timeout_ms / 1000.0 + 1.5),
+                    )
+                except Exception:
+                    c = {"commitment_hex": ""}
                 dt_ms = (time.perf_counter() - t0) * 1000.0
-                resp = resp_list[0] if isinstance(resp_list, list) and resp_list else resp_list
-                commit_resps.append(deserialize_result_dict(resp))
+                commits.append(c)
                 measured_ms.append(dt_ms)
 
-            # Phase 2: Reveal (only after ALL miners have committed!)
-            reveal_syn = ProofChallengeSynapse(
-                challenge_id=ch.challenge_id,
-                family=ch.family,
-                phase="reveal",
-            )
-            reveal_resps = dendrite.query(
-                axons=[metagraph.axons[uid] for uid in active_uids],
-                synapse=reveal_syn,
-                timeout=5.0,
-            )
-
-            for i, uid in enumerate(active_uids):
-                rev = deserialize_result_dict(reveal_resps[i])
-                vr = verify_submission(
-                    challenge=ch,
-                    hotkey_ss58=metagraph.hotkeys[uid],
-                    commitment_hex=commit_resps[i].get("commitment_hex", ""),
-                    salt_hex=rev.get("salt_hex", ""),
-                    status=rev.get("status", ""),
-                    witness=rev.get("witness"),
-                    unsat_core_indices=rev.get("unsat_core_indices"),
-                    proof_sexpr=rev.get("proof_sexpr", ""),
-                    proof_digest=rev.get("proof_digest", ""),
-                    validator_measured_ms=measured_ms[i],
-                    used_commitments=used_commits,
+            reveal_body = {"challenge_id": ch.challenge_id}
+            reveal_bytes = json.dumps(reveal_body).encode("utf-8")
+            subs: list[dict[str, Any]] = []
+            for i, n in enumerate(active_neurons):
+                url = f"http://{n.axon}/prooftensor/reveal"
+                auth_headers = bt.http_auth.sign(
+                    wallet,
+                    method="POST",
+                    path="/prooftensor/reveal",
+                    body=reveal_bytes,
+                    receiver_ss58=n.hotkey,
                 )
-                totals[i] += vr.score
+                try:
+                    rev = _http_post_json(url, reveal_body, headers=auth_headers, timeout_s=5.0)
+                except Exception:
+                    rev = {}
+                subs.append({
+                    "hotkey_ss58": n.hotkey,
+                    "commitment_hex": commits[i].get("commitment_hex", ""),
+                    "salt_hex": rev.get("salt_hex", ""),
+                    "status": rev.get("status", ""),
+                    "witness": rev.get("witness"),
+                    "unsat_core_indices": rev.get("unsat_core_indices"),
+                    "proof_digest": rev.get("proof_digest", ""),
+                    "validator_measured_ms": measured_ms[i],
+                })
 
-        weights_u16 = _normalize_u16_weights(totals)
-        yuma_audit = run_yuma_epoch(
-            stakes=[100_000],
-            weights=[weights_u16],
-            bonds_prev=[[0] * len(active_uids)],
-            total_emission=1_000_000,
-            params=YumaParams(),
-        )
-        print(
-            f"[epoch={epoch} block={block}] uids={active_uids} weights_u16={weights_u16} "
-            f"conserved={yuma_audit.conservation_ok}"
-        )
-        if sum(weights_u16) > 0:
-            ok, msg = subtensor.set_weights(
-                wallet=wallet,
-                netuid=netuid,
-                uids=active_uids,
-                weights=weights_u16,
-                wait_for_inclusion=True,
-                wait_for_finalization=False,
+            scores, _, _ = settle_round_single_winner(
+                ch,
+                subs,
+                used_commitments=used_commits,
+                tie_break_seed=secrets.token_bytes(16),
             )
-            print(f"[set_weights] ok={ok} msg={msg}")
+            for i in range(len(active_neurons)):
+                totals[i] += scores[i]
+
+        s_sum = sum(totals)
+        if s_sum > 0:
+            active_uids = [int(n.uid) for n in active_neurons]
+            norm_floats = [t / s_sum for t in totals]
+            intent = bt.SetWeights(netuid=netuid, uids=active_uids, weights=norm_floats)
+            res = sub.execute(intent, wallet)
+            print(f"[epoch={epoch}] SetWeights uids={active_uids} ok={res.success}")
 
         if max_epochs > 0 and epoch >= max_epochs:
             break
@@ -391,7 +364,7 @@ def run_testnet_validator_loop(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ProofTensor Bittensor Validator")
+    parser = argparse.ArgumentParser(description="ProofTensor Bittensor v11 Validator")
     parser.add_argument(
         "--mode",
         choices=["localnet", "localnet-http", "testnet"],
@@ -403,7 +376,6 @@ def main() -> None:
     parser.add_argument("--subtensor.network", dest="network", default="test")
     parser.add_argument("--rounds", type=int, default=5)
     parser.add_argument("--max-epochs", type=int, default=0)
-    parser.add_argument("--testnet-submit-via-node", action="store_true")
     args = parser.parse_args()
 
     if args.mode == "localnet":
@@ -412,6 +384,7 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(res, indent=2), encoding="utf-8")
         print("=== PROOFTENSOR LOCALNET EPOCH RESULT ===")
+        print(f"  settlement : {res['settlement']}")
         print(f"  miners     : {res['miners']}")
         print(f"  totals     : {res['totals']}")
         print(f"  weights_u16: {res['weights_u16']}")
@@ -426,22 +399,18 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(res, indent=2), encoding="utf-8")
         print("=== PROOFTENSOR LIVE TCP HTTP EPOCH RESULT ===")
+        print(f"  settlement : {res['settlement']}")
         print(f"  miners     : {res['miners']}")
         print(f"  totals     : {res['totals']}")
         print(f"  weights_u16: {res['weights_u16']}")
         print(f"  incentives : {res['incentives']}")
         print(f"  conserved  : {res['conservation_ok']}")
-        print(f"  unsat rtt  : {res['avg_unsat_full_solve_rtt_ms']}ms vs core_verify {res['avg_unsat_core_verify_ms']}ms")
         print(f"Saved: {out}")
-        if args.testnet_submit_via_node:
-            if args.netuid <= 0:
-                raise SystemExit("ERROR: --netuid > 0 is required with --testnet-submit-via-node.")
-            _submit_weights_via_node(args.netuid, list(range(len(res["weights_u16"]))), res["weights_u16"])
         return
 
     if args.netuid <= 0:
         raise SystemExit("ERROR: --netuid > 0 is required for --mode testnet.")
-    run_testnet_validator_loop(
+    run_testnet_validator_v11(
         netuid=args.netuid,
         wallet_name=args.wallet_name,
         wallet_hotkey=args.wallet_hotkey,
