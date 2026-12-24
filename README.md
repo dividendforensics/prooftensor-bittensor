@@ -120,7 +120,7 @@ pytest tests/test_replay_lint_whatif.py -v
 - **Fixed-behavior assumption:** `whatif` holds historical validator weights and stakes constant; it does not model strategic re-optimization after a parameter change.
 - **Unfiltered `total_stake` on `Null` subnets:** On-chain `StakeWeight` is `min_stake`-filtered (`run_epoch.rs:755`), while `EpochConsensus::Null` dividends use unfiltered `total_stake` (`run_epoch.rs:933`), causing `0.02%–0.32%` residuals on 8 of 11 `Null` subnets.
 - **Multi-mechanism residual:** 4 of 9 Yuma multi-mechanism subnets (`SN44, SN87, SN93, SN107`) remain between `0.0224%` and `0.2477%`.
-- **Environment verification:** Tested locally on Windows 11 + Python `3.13.17` (`numpy 2.5.5`, `pytest 9.2.0`). Clean Linux/macOS CI execution is configured via GitHub Actions and has not yet been verified locally in a Linux container.
+- **Environment verification:** Verified on Windows 11 + Python `3.13.17` (`numpy 2.5.5`, `pytest 9.2.0`) AND **Ubuntu Linux + Python `3.11.18`** via GitHub Actions (`pip install ".[dev]"`, `pytest 6/6`, `prooftensor replay/lint/whatif` — [Run #51581568088](https://github.com/dividendforensics/prooftensor-bittensor/actions/runs/51581568088), commit `78160ff`).
 
 ## License
 
