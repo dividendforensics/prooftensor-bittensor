@@ -1,9 +1,10 @@
 {
   "transport": "live_tcp_http_axon",
+  "settlement": "single_winner_per_challenge",
   "endpoints": [
-    "http://127.0.0.1:50696",
-    "http://127.0.0.1:50697",
-    "http://127.0.0.1:50698"
+    "http://127.0.0.1:52160",
+    "http://127.0.0.1:52161",
+    "http://127.0.0.1:52162"
   ],
   "miners": [
     "honest",
@@ -12,7 +13,7 @@
   ],
   "rounds": 5,
   "totals": [
-    4.545,
+    5.0,
     0.0,
     0.0
   ],
@@ -27,142 +28,135 @@
     0
   ],
   "conservation_ok": true,
-  "avg_unsat_full_solve_rtt_ms": 113.93,
-  "avg_unsat_core_verify_ms": 19.1,
   "round_logs": [
     {
       "round": 0,
-      "family": "amm_drain",
-      "challenge_id": "pt-amm_-fb73052bade9df0b",
+      "challenge_id": "pt-98eadb70fedcd574",
       "expected": "UNSAT",
-      "total_assertions": 15,
+      "total_assertions": 11,
       "validator_measured_rtt_ms": [
-        256.32,
-        1.99,
-        2.22
+        227.21,
+        1.95,
+        1.72
       ],
       "verify_ms": [
-        41.89,
-        2.57,
-        18.83
+        356.83,
+        0.59,
+        0.06
       ],
       "scores": [
-        0.8312,
+        1.0,
         0.0,
         0.0
       ],
       "verdicts": [
-        "UNSAT_CORE_VERIFIED:5/15",
+        "MINIMAL_UNSAT_CORE_VERIFIED:5/11",
         "EMPTY_UNSAT_CORE",
-        "ASSERTION_FAILED:6"
+        "MISSING_VARS:v5,v6,v3"
       ]
     },
     {
       "round": 1,
-      "family": "vault_inflation",
-      "challenge_id": "pt-vaul-c04cc25ef63b0c09",
+      "challenge_id": "pt-ec382a36ed4c18dd",
       "expected": "SAT",
-      "total_assertions": 14,
+      "total_assertions": 10,
       "validator_measured_rtt_ms": [
-        21.83,
-        6.46,
-        16.84
+        9.38,
+        9.37,
+        1.57
       ],
       "verify_ms": [
-        20.52,
-        0.94,
-        0.12
+        9.1,
+        0.62,
+        0.05
       ],
       "scores": [
-        0.9836,
+        1.0,
         0.0,
         0.0
       ],
       "verdicts": [
         "WITNESS_VERIFIED",
         "EMPTY_UNSAT_CORE",
-        "MISSING_VARS:donation,deposit,shares"
+        "MISSING_VARS:v4,v5,v3"
       ]
     },
     {
       "round": 2,
-      "family": "reentrancy_guard",
-      "challenge_id": "pt-reen-ba35f65a08187718",
+      "challenge_id": "pt-64469c053754e5d6",
       "expected": "UNSAT",
-      "total_assertions": 15,
+      "total_assertions": 11,
       "validator_measured_rtt_ms": [
-        39.35,
-        4.03,
-        2.17
+        28.79,
+        1.32,
+        1.09
       ],
       "verify_ms": [
-        7.16,
+        16.86,
         0.63,
-        0.04
+        0.05
       ],
       "scores": [
-        0.8807,
+        1.0,
         0.0,
         0.0
       ],
       "verdicts": [
-        "UNSAT_CORE_VERIFIED:3/15",
+        "MINIMAL_UNSAT_CORE_VERIFIED:3/11",
         "EMPTY_UNSAT_CORE",
-        "MISSING_VARS:bal0,w1,w2,bal_after1"
+        "MISSING_VARS:v5,v4,v3,v6"
       ]
     },
     {
       "round": 3,
-      "family": "yuma_fixed_point",
-      "challenge_id": "pt-yuma-d0b3cd6577708198",
+      "challenge_id": "pt-338c8a495918fe9a",
       "expected": "SAT",
-      "total_assertions": 15,
+      "total_assertions": 11,
       "validator_measured_rtt_ms": [
-        23.69,
-        2.61,
-        1.66
+        6.87,
+        1.2,
+        0.95
       ],
       "verify_ms": [
-        28.49,
-        0.85,
-        0.08
+        16.14,
+        0.56,
+        0.04
       ],
       "scores": [
-        0.9824,
+        1.0,
         0.0,
         0.0
       ],
       "verdicts": [
         "WITNESS_VERIFIED",
         "EMPTY_UNSAT_CORE",
-        "MISSING_VARS:w1,w2,w3,p1,p2,p3"
+        "MISSING_VARS:v2,v8,v5,v6,v7"
       ]
     },
     {
       "round": 4,
-      "family": "modular_arith",
-      "challenge_id": "pt-modu-bf04ed436911e377",
+      "challenge_id": "pt-f2bfcc8b66614e18",
       "expected": "UNSAT",
-      "total_assertions": 14,
+      "total_assertions": 10,
       "validator_measured_rtt_ms": [
-        46.14,
-        2.26,
-        2.07
+        27.04,
+        1.16,
+        0.91
       ],
       "verify_ms": [
-        8.25,
-        1.02,
-        0.12
+        18.23,
+        0.6,
+        0.05
       ],
       "scores": [
-        0.8671,
+        1.0,
         0.0,
         0.0
       ],
       "verdicts": [
-        "UNSAT_CORE_VERIFIED:4/14",
+        "MINIMAL_UNSAT_CORE_VERIFIED:4/10",
         "EMPTY_UNSAT_CORE",
-        "MISSING_VARS:a,b,s"
+        "MISSING_VARS:v2,v3,v4"
       ]
     }
   ]
