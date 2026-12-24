@@ -4,26 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prooftensor"
-version = "0.2.0"
-description = "Formal-verification SMT-LIB2 verifier, U16F16 Yuma v2 oracle, red-team harness, and zero-dependency Subtensor RPC DevKit for Bittensor SDK v11."
+version = "0.3.0"
+description = "Replay any Bittensor subnet's real epoch, lint inactive or risky settings, and simulate parameter changes before making them on-chain."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 dependencies = [
-    "z3-solver>=4.13.0",
+    "numpy>=1.24.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
-    "hypothesis>=6.100.0",
-]
-bittensor = [
-    "bittensor==11.3.17",
 ]
 
 [project.scripts]
 prooftensor = "prooftensor.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["prooftensor*", "neurons*"]
+include = ["prooftensor*"]

@@ -1,194 +1,186 @@
 # Copyright 2026 Antigravity Clean-Room Contributors
 # Licensed under the Apache License, Version 2.0
 #
-# ProofTensor Developer Toolkit CLI (Track 2 — Tools and Infrastructure).
-# Subcommands:
-#   prooftensor rpc [--network both|mainnet|testnet] [--json]
-#   prooftensor verify <smt2_path> [--timeout-ms 2500] [--json]
-#   prooftensor audit-yuma [--stake-frac 0.25] [--epochs 60] [--json]
-#   prooftensor prove [--json]
-#   prooftensor redteam [--rounds 5] [--per-family 4] [--json]
-#   prooftensor e2e [--rounds 5] [--json]
+# ProofTensor CLI (Track 2 — Tools and Infrastructure):
+#   prooftensor replay --netuid N [--block B] [--save-snapshot FILE] [--from-snapshot FILE] [--json]
+#   prooftensor lint   --netuid N [--block B] [--from-snapshot FILE] [--json]
+#   prooftensor whatif --netuid N [--epochs 6] [--set k=v ...] [--add-copier] [--from-snapshots DIR] [--json]
 
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-from neurons.validator import run_localnet_http_epoch
-from prooftensor.protocol import compute_commitment, load_external_smtlib2_challenge
-from prooftensor.redteam_bench import (
-    run_invalid_miner_real_verifier,
-    run_same_env_timing_benchmark,
-    run_weight_copy_lag_comparison,
+from prooftensor.chain_reader import (
+    ARCHIVE_RPC,
+    load_consecutive_epochs,
+    load_snapshot,
+    load_subnet_epoch,
+    save_snapshot,
 )
-from prooftensor.subtensor_rpc import fetch_live_network_snapshot
-from prooftensor.verifier import solve_challenge_honest, verify_submission
-from prooftensor.z3_incentive_proofs import run_all_proofs
+from prooftensor.linter import lint_snapshot
+from prooftensor.replay import replay_snapshot
+from prooftensor.whatif import parse_override_pairs, run_whatif
 
 
-def _emit(payload: dict[str, Any], as_json: bool, title: str) -> None:
-    if as_json:
-        print(json.dumps(payload, indent=2))
-        return
-    print(f"=== {title} ===")
-    for k, v in payload.items():
-        if isinstance(v, (dict, list)):
-            print(f"  {k}: {json.dumps(v)}")
-        else:
-            print(f"  {k}: {v}")
+def _load_single_snapshot(args: argparse.Namespace) -> dict[str, Any]:
+    if args.from_snapshot:
+        matches = sorted(glob.glob(args.from_snapshot))
+        if not matches:
+            raise FileNotFoundError(f"Snapshot not found: {args.from_snapshot}")
+        return load_snapshot(matches[0])
+    if args.netuid is None or args.netuid < 1:
+        raise ValueError("Provide either --netuid <>=1> or --from-snapshot <path>.")
+    snap = load_subnet_epoch(args.netuid, block=args.block, rpc_url=args.rpc_url)
+    if getattr(args, "save_snapshot", None):
+        save_snapshot(snap, args.save_snapshot)
+    return snap
 
 
-def _cmd_rpc(args: argparse.Namespace) -> int:
-    nets = ["mainnet", "testnet"] if args.network == "both" else [args.network]
-    out: dict[str, Any] = {}
-    for net in nets:
-        out[net] = fetch_live_network_snapshot(net)
-    _emit(out, args.json, "PROOFTENSOR SUBTENSOR RPC SNAPSHOT")
-    return 0
-
-
-def _cmd_verify(args: argparse.Namespace) -> int:
-    smt_path = Path(args.smt2_path)
-    if not smt_path.exists():
-        print(f"ERROR: SMT-LIB2 file not found: {smt_path}", file=sys.stderr)
-        return 2
-    ch = load_external_smtlib2_challenge(smt_path, timeout_ms=args.timeout_ms)
-    sol = solve_challenge_honest(ch)
-    if sol.status not in ("SAT", "UNSAT"):
-        _emit(
-            {
-                "file": str(smt_path),
-                "challenge_id": ch.challenge_id,
-                "status": sol.status,
-                "valid": False,
-                "reason": "SOLVER_UNKNOWN",
-                "solve_ms": round(sol.solve_ms, 2),
-            },
-            args.json,
-            "PROOFTENSOR SMT-LIB2 VERIFY",
-        )
-        return 1
-    core = sol.unsat_core_indices if sol.status == "UNSAT" else None
-    salt = "ab" * 16
-    hk = "5CliVerifier000000000000000000000000000000000001"
-    com = compute_commitment(hk, ch.challenge_id, salt, sol.status, sol.witness, sol.proof_digest, core)
-    vr = verify_submission(
-        challenge=ch,
-        hotkey_ss58=hk,
-        commitment_hex=com,
-        salt_hex=salt,
-        status=sol.status,
-        witness=sol.witness,
-        unsat_core_indices=core,
-        proof_digest=sol.proof_digest,
-        validator_measured_ms=sol.solve_ms,
-    )
-    payload: dict[str, Any] = {
-        "file": str(smt_path),
-        "challenge_id": ch.challenge_id,
-        "status": sol.status,
-        "valid": vr.valid,
-        "reason": vr.reason,
-        "core_size": vr.core_size,
-        "total_assertions": ch.total_assertions,
-        "solve_ms": round(sol.solve_ms, 2),
-        "verify_ms": round(vr.verify_ms, 2),
-    }
-    if sol.status == "SAT":
-        payload["witness"] = sol.witness
+def _cmd_replay(args: argparse.Namespace) -> int:
+    snap = _load_single_snapshot(args)
+    res = replay_snapshot(snap, top_k=args.top)
+    if args.json:
+        print(json.dumps(res.to_dict(), indent=2))
+        return 0
+    if res.epoch_consensus == "null":
+        mode = "Null Consensus"
+        if res.yuma3_on or res.liquid_alpha_on:
+            mode += " (Yuma3On/LA INACTIVE)"
     else:
-        payload["minimal_unsat_core_indices"] = sol.unsat_core_indices
-    _emit(payload, args.json, "PROOFTENSOR SMT-LIB2 VERIFY")
-    return 0 if vr.valid else 1
-
-
-def _cmd_audit_yuma(args: argparse.Namespace) -> int:
-    res = run_weight_copy_lag_comparison(epochs=args.epochs, attacker_stake_frac=args.stake_frac)
-    _emit(res, args.json, "PROOFTENSOR EQUAL-KAPPA YUMA v2 AUDIT")
+        mode = "Yuma3" if res.yuma3_on else "Yuma2"
+        if res.yuma3_on and res.liquid_alpha_on:
+            mode += " + Liquid Alpha"
+        elif res.liquid_alpha_on:
+            mode += " (LiquidAlphaOn=true, INACTIVE)"
+    print(f"=== ProofTensor Replay: SN{res.netuid} @ block {res.epoch_block} ({mode}) ===")
+    print(f"  n_uids={res.n_uids}  active_validators={res.active_validators}  mechanisms={res.mechanism_count} {res.mechanism_emission_split}")
+    print(f"  max_div_err={res.max_div_err_pct:.4f}%  max_inc_err={res.max_inc_err_pct:.4f}%  L1/2_div={res.l1_half_div_pct:.4f}%  within_0.01%={res.within_001_pct}")
+    print(f"  {'UID':>4}  {'ChainDiv%':>9}  {'ReplayDiv%':>10}  {'Err(pp)':>8}  {'Hotkey'}")
+    for d in res.top_diffs:
+        print(f"  {d.uid:4d}  {d.chain_div_pct:9.4f}  {d.replay_div_pct:10.4f}  {d.div_err_pp:8.5f}  {d.hotkey[:20]}...")
     return 0
 
 
-def _cmd_prove(args: argparse.Namespace) -> int:
-    certs = run_all_proofs()
-    proved_n = sum(1 for c in certs if c.proved)
-    payload = {
-        "total": len(certs),
-        "proved": proved_n,
-        "all_unsat": proved_n == len(certs),
-        "theorems": [
-            {"id": c.id, "result": c.result, "proved": c.proved, "time_ms": c.time_ms, "title": c.title}
-            for c in certs
-        ],
-    }
-    _emit(payload, args.json, "PROOFTENSOR Z3 CODE-FAITHFUL PROOFS")
-    return 0 if payload["all_unsat"] else 1
-
-
-def _cmd_redteam(args: argparse.Namespace) -> int:
-    payload = {
-        "invalid_miners": run_invalid_miner_real_verifier(rounds=args.rounds),
-        "weight_copy_equal_kappa": run_weight_copy_lag_comparison(epochs=30, attacker_stake_frac=0.25),
-        "timing_unsat": run_same_env_timing_benchmark(per_family=args.per_family),
-    }
-    _emit(payload, args.json, "PROOFTENSOR REAL-VERIFIER RED-TEAM")
+def _cmd_lint(args: argparse.Namespace) -> int:
+    snap = _load_single_snapshot(args)
+    rep = lint_snapshot(snap)
+    if args.json:
+        print(json.dumps(rep.to_dict(), indent=2))
+        return 0
+    print(f"=== ProofTensor Config Lint: SN{rep.netuid} @ block {rep.epoch_block} (mechanisms={rep.mechanism_count}) ===")
+    if not rep.findings:
+        print("  No rule findings.")
+        return 0
+    for f in rep.findings:
+        print(f"  [{f.severity.upper()}] {f.rule_id}: {f.title}")
+        print(f"    observed: {json.dumps(f.observed)}")
+        print(f"    source  : {f.source_ref}")
     return 0
 
 
-def _cmd_e2e(args: argparse.Namespace) -> int:
-    res = run_localnet_http_epoch(rounds=args.rounds)
-    _emit(res, args.json, "PROOFTENSOR LIVE TCP HTTP E2E")
-    return 0 if res["conservation_ok"] and res["weights_u16"][0] == 65535 else 1
+def _cmd_whatif(args: argparse.Namespace) -> int:
+    overrides = parse_override_pairs(args.set or [])
+    if args.from_snapshots:
+        sdir = Path(args.from_snapshots)
+        if not sdir.exists() or not sdir.is_dir():
+            raise FileNotFoundError(f"Snapshots directory not found: {sdir}")
+        files = sorted(sdir.glob("*.json"))
+        if not files:
+            raise FileNotFoundError(f"No JSON snapshots found in {sdir}")
+        epochs = [load_snapshot(f) for f in files]
+        epochs.sort(key=lambda e: int(e["epoch_block"]))
+    else:
+        if args.netuid is None or args.netuid < 1:
+            raise ValueError("Provide either --netuid <>=1> or --from-snapshots <dir>.")
+        epochs = load_consecutive_epochs(
+            args.netuid, num_epochs=args.epochs, end_block=args.block, rpc_url=args.rpc_url
+        )
+
+    res = run_whatif(
+        epochs,
+        overrides,
+        add_copier=args.add_copier,
+        copier_stake_frac=args.copier_stake_frac,
+        top_k=args.top,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+        return 0
+    drift = res["baseline_multi_epoch_drift"]
+    print(f"=== ProofTensor What-If: SN{res['netuid']} ({res['epochs_count']} epochs: {res['start_block']} -> {res['end_block']}) ===")
+    print(f"  overrides              : {json.dumps(res['overrides'])}")
+    print(f"  baseline multi-ep drift: max_div_err={drift['max_div_err_pp']:.4f}pp  L1/2={drift['l1_half_div_pct' if 'l1_half_div_pct' in drift else 'l1_half_div_err_pct']:.4f}%")
+    print(f"  mean miner turnover    : {res['mean_miner_turnover_l1_half']:.4f} (L1/2)")
+    print(f"  ASSUMPTION             : {res['assumption']}")
+    print(f"  {'Hotkey':22}  {'Base%':>8}  {'New%':>8}  {'Delta(pp)':>9}")
+    for d in res["top_validator_deltas"]:
+        print(f"  {d['hotkey'][:22]:22}  {d['baseline_div_pct']:8.4f}  {d['counterfactual_div_pct']:8.4f}  {d['delta_pp']:+9.4f}")
+    if res["virtual_copier_sweep"]:
+        print("  Virtual Weight-Copier Sweep:")
+        for c in res["virtual_copier_sweep"]:
+            print(f"    lag={c['lag_epochs']}  stake={c['copier_stake_pct']:.1f}%  div_share={c['copier_avg_div_share_pct']:.4f}%  roi/stake={c['roi_per_stake']:.4f}x")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="prooftensor",
-        description="ProofTensor — Bittensor v11 formal-verification & incentive-auditing DevKit.",
+        description="Replay any Bittensor subnet's real epoch, lint settings, and test changes before going on-chain.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_rpc = sub.add_parser("rpc", help="Read live Mainnet/Testnet Subtensor storage via pure Python RPC.")
-    p_rpc.add_argument("--network", choices=["both", "mainnet", "testnet"], default="both")
-    p_rpc.add_argument("--json", action="store_true")
-    p_rpc.set_defaults(func=_cmd_rpc)
+    p_rep = sub.add_parser("replay", help="Replay a real mainnet epoch and compare against on-chain dividends.")
+    p_rep.add_argument("--netuid", type=int, default=None, help="Non-root mainnet netuid (>= 1).")
+    p_rep.add_argument("--block", type=int, default=None, help="Optional historical block number.")
+    p_rep.add_argument("--rpc-url", default=ARCHIVE_RPC)
+    p_rep.add_argument("--save-snapshot", default=None, help="Save fetched epoch JSON for offline replay.")
+    p_rep.add_argument("--from-snapshot", default=None, help="Replay from a saved JSON snapshot (supports glob).")
+    p_rep.add_argument("--top", type=int, default=12)
+    p_rep.add_argument("--json", action="store_true")
+    p_rep.set_defaults(func=_cmd_replay)
 
-    p_ver = sub.add_parser("verify", help="Verify an external SMT-LIB2 file (SAT witness or minimal UNSAT core).")
-    p_ver.add_argument("smt2_path", help="Path to .smt2 benchmark or contract invariant file.")
-    p_ver.add_argument("--timeout-ms", type=int, default=2500)
-    p_ver.add_argument("--json", action="store_true")
-    p_ver.set_defaults(func=_cmd_verify)
+    p_lint = sub.add_parser("lint", help="Check subnet settings against chain rules (no arbitrary risk score).")
+    p_lint.add_argument("--netuid", type=int, default=None)
+    p_lint.add_argument("--block", type=int, default=None)
+    p_lint.add_argument("--rpc-url", default=ARCHIVE_RPC)
+    p_lint.add_argument("--from-snapshot", default=None)
+    p_lint.add_argument("--json", action="store_true")
+    p_lint.set_defaults(func=_cmd_lint)
 
-    p_yuma = sub.add_parser("audit-yuma", help="Run equal-kappa Yuma v2 + Liquid Alpha weight-copy audit.")
-    p_yuma.add_argument("--stake-frac", type=float, default=0.25)
-    p_yuma.add_argument("--epochs", type=int, default=60)
-    p_yuma.add_argument("--json", action="store_true")
-    p_yuma.set_defaults(func=_cmd_audit_yuma)
-
-    p_prove = sub.add_parser("prove", help="Run the 4 code-faithful bounded-model Z3 SMT theorems.")
-    p_prove.add_argument("--json", action="store_true")
-    p_prove.set_defaults(func=_cmd_prove)
-
-    p_rt = sub.add_parser("redteam", help="Run real-verifier invalid-miner, lag, and timing harness.")
-    p_rt.add_argument("--rounds", type=int, default=5)
-    p_rt.add_argument("--per-family", type=int, default=4)
-    p_rt.add_argument("--json", action="store_true")
-    p_rt.set_defaults(func=_cmd_redteam)
-
-    p_e2e = sub.add_parser("e2e", help="Run live TCP HTTP commit-reveal E2E across 3 local miner servers.")
-    p_e2e.add_argument("--rounds", type=int, default=5)
-    p_e2e.add_argument("--json", action="store_true")
-    p_e2e.set_defaults(func=_cmd_e2e)
+    p_wi = sub.add_parser("whatif", help="Replay consecutive real epochs with counterfactual setting changes.")
+    p_wi.add_argument("--netuid", type=int, default=None)
+    p_wi.add_argument("--block", type=int, default=None, help="Optional ending block number.")
+    p_wi.add_argument("--epochs", type=int, default=6)
+    p_wi.add_argument("--rpc-url", default=ARCHIVE_RPC)
+    p_wi.add_argument("--from-snapshots", default=None, help="Directory of saved consecutive epoch JSONs.")
+    p_wi.add_argument("--set", action="append", default=[], help="Override parameter (e.g., yuma3_enabled=true).")
+    p_wi.add_argument("--add-copier", action="store_true", help="Sweep a virtual weight-copier across lags 0..3.")
+    p_wi.add_argument("--copier-stake-frac", type=float, default=0.10)
+    p_wi.add_argument("--top", type=int, default=10)
+    p_wi.add_argument("--json", action="store_true")
+    p_wi.set_defaults(func=_cmd_whatif)
 
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    code = int(args.func(args))
+    try:
+        args = build_parser().parse_args(argv)
+        code = int(args.func(args))
+    except SystemExit as exc:
+        if argv is not None:
+            return int(exc.code) if isinstance(exc.code, int) else 2
+        raise
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        if argv is None:
+            raise SystemExit(1)
+        return 1
     if argv is None and code != 0:
         raise SystemExit(code)
     return code

@@ -1,0 +1,8 @@
+{
+  "description": "Example CI subnet config proposal: enable Yuma3 on SN74 where LiquidAlphaOn is already true.",
+  "netuid": 74,
+  "snapshots_dir": "tests/fixtures/whatif/sn74",
+  "overrides": {
+    "yuma3_enabled": "true"
+  }
+}

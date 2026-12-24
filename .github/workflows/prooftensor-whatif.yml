@@ -1,0 +1,29 @@
+name: ProofTensor CI (Replay, Lint & What-If)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "examples/ci_config_change.json"
+      - "prooftensor/**"
+      - "tests/**"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy pytest
+      - name: Run replay, lint, what-if & mutation test suite
+        run: pytest tests/test_replay_lint_whatif.py -v
+      - name: Replay saved mainnet fixture (SN2 Yuma3 + Liquid Alpha)
+        run: python -m prooftensor replay --from-snapshot tests/fixtures/epochs/sn2_*.json --json
+      - name: Lint saved mainnet fixture (SN74 LA-without-Yuma3)
+        run: python -m prooftensor lint --from-snapshot tests/fixtures/epochs/sn74_*.json --json
+      - name: What-If check from committed config change
+        run: |
+          python -c "import json, subprocess, sys; cfg=json.load(open('examples/ci_config_change.json')); args=['python','-m','prooftensor','whatif','--from-snapshots',cfg['snapshots_dir'],'--json']; [args.extend(['--set',f'{k}={v}']) for k,v in cfg['overrides'].items()]; sys.exit(subprocess.call(args))"

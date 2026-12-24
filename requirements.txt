@@ -1,9 +1,4 @@
-# ProofTensor core verification & local/HTTP runtime dependencies
-z3-solver>=4.13.0
+# ProofTensor core runtime (zero bittensor-core or z3-solver wheels required)
+# Installs cleanly on Windows, Linux, and macOS.
+numpy>=1.24.0
 pytest>=8.0.0
-hypothesis>=6.100.0
-
-# Bittensor SDK v11 (unbundled HTTP + btauth/1 + ServeAxon/SetWeights intents)
-# Note: bittensor-core publishes binary wheels for Linux/macOS; Windows users
-# run localnet/localnet-http natively or use WSL2/Linux for live --mode testnet.
-bittensor==11.3.17

@@ -1,0 +1,2419 @@
+{
+  "captured_at_utc": "2026-12-24T11:41:58Z",
+  "captured_date": "2026-12-24",
+  "subnets_checked": 143,
+  "counts_by_rule": {
+    "BONDS_PENALTY_MAX_PREV_CONSENSUS": 6,
+    "CR_DISABLED": 100,
+    "LA_WITHOUT_YUMA3": 2,
+    "NULL_CONSENSUS_WITH_YUMA_FLAGS": 5,
+    "ZERO_EMISSION_MECHANISM": 3
+  },
+  "subnets_by_rule": {
+    "BONDS_PENALTY_MAX_PREV_CONSENSUS": [
+      2,
+      15,
+      96,
+      106,
+      117,
+      133
+    ],
+    "CR_DISABLED": [
+      3,
+      7,
+      9,
+      10,
+      16,
+      19,
+      22,
+      23,
+      24,
+      30,
+      31,
+      33,
+      35,
+      36,
+      38,
+      39,
+      40,
+      42,
+      44,
+      45,
+      46,
+      47,
+      49,
+      50,
+      52,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      64,
+      66,
+      67,
+      69,
+      70,
+      71,
+      72,
+      74,
+      75,
+      76,
+      77,
+      78,
+      80,
+      82,
+      83,
+      85,
+      86,
+      87,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      105,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      142,
+      143
+    ],
+    "LA_WITHOUT_YUMA3": [
+      74,
+      111
+    ],
+    "NULL_CONSENSUS_WITH_YUMA_FLAGS": [
+      46,
+      57,
+      58,
+      116,
+      135
+    ],
+    "ZERO_EMISSION_MECHANISM": [
+      12,
+      44,
+      87
+    ]
+  },
+  "reports": [
+    {
+      "netuid": 1,
+      "epoch_block": 9792116,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 2,
+      "epoch_block": 9792105,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "BONDS_PENALTY_MAX_PREV_CONSENSUS",
+          "severity": "info",
+          "title": "BondsPenalty is maxed (65535); Liquid Alpha references previous-epoch consensus",
+          "observed": {
+            "Yuma3On": true,
+            "LiquidAlphaOn": true,
+            "BondsPenalty": 65535
+          },
+          "explanation": "When Yuma3On and LiquidAlphaOn are both enabled and BondsPenalty equals 65535, the alpha sigmoid compares penalized weights against the prior epoch's consensus vector rather than the current epoch's consensus vector.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 3,
+      "epoch_block": 9792104,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 4,
+      "epoch_block": 9792103,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 5,
+      "epoch_block": 9792102,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 6,
+      "epoch_block": 9792101,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 7,
+      "epoch_block": 9791872,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 6
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 8,
+      "epoch_block": 9792099,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 9,
+      "epoch_block": 9792098,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 13
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 10,
+      "epoch_block": 9792097,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 14
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 11,
+      "epoch_block": 9792096,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 12,
+      "epoch_block": 9792095,
+      "mechanism_count": 2,
+      "findings": [
+        {
+          "rule_id": "ZERO_EMISSION_MECHANISM",
+          "severity": "info",
+          "title": "One or more subnet mechanisms have zero emission split",
+          "observed": {
+            "MechanismCountCurrent": 2,
+            "MechanismEmissionSplit": [
+              65535,
+              0
+            ],
+            "zero_mech_ids": [
+              1
+            ]
+          },
+          "explanation": "Mechanism ID(s) [1] receive 0/65535 of mechanism emission split. Weights submitted on zero-emission mechanisms do not alter aggregate subnet dividends.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 13,
+      "epoch_block": 9792094,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 14,
+      "epoch_block": 9792093,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 15,
+      "epoch_block": 9792092,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "BONDS_PENALTY_MAX_PREV_CONSENSUS",
+          "severity": "info",
+          "title": "BondsPenalty is maxed (65535); Liquid Alpha references previous-epoch consensus",
+          "observed": {
+            "Yuma3On": true,
+            "LiquidAlphaOn": true,
+            "BondsPenalty": 65535
+          },
+          "explanation": "When Yuma3On and LiquidAlphaOn are both enabled and BondsPenalty equals 65535, the alpha sigmoid compares penalized weights against the prior epoch's consensus vector rather than the current epoch's consensus vector.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 16,
+      "epoch_block": 9792087,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 3
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 17,
+      "epoch_block": 9792090,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 18,
+      "epoch_block": 9790413,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 19,
+      "epoch_block": 9788129,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 14
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 20,
+      "epoch_block": 9792088,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 21,
+      "epoch_block": 9792086,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 22,
+      "epoch_block": 9792085,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 23,
+      "epoch_block": 9792084,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 24,
+      "epoch_block": 9792083,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 25,
+      "epoch_block": 9792082,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 26,
+      "epoch_block": 9791831,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 27,
+      "epoch_block": 9792080,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 28,
+      "epoch_block": 9792079,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 29,
+      "epoch_block": 9792078,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 30,
+      "epoch_block": 9792077,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 11
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 31,
+      "epoch_block": 9792076,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 32,
+      "epoch_block": 9792075,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 33,
+      "epoch_block": 9792074,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 7
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 34,
+      "epoch_block": 9792073,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 35,
+      "epoch_block": 9791846,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 15
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 36,
+      "epoch_block": 9792043,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 12
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 37,
+      "epoch_block": 9792070,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 38,
+      "epoch_block": 9792144,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 39,
+      "epoch_block": 9792068,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 14
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 40,
+      "epoch_block": 9792067,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 8
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 41,
+      "epoch_block": 9792066,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 42,
+      "epoch_block": 9792065,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 43,
+      "epoch_block": 9792064,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 44,
+      "epoch_block": 9792063,
+      "mechanism_count": 2,
+      "findings": [
+        {
+          "rule_id": "ZERO_EMISSION_MECHANISM",
+          "severity": "info",
+          "title": "One or more subnet mechanisms have zero emission split",
+          "observed": {
+            "MechanismCountCurrent": 2,
+            "MechanismEmissionSplit": [
+              0,
+              65535
+            ],
+            "zero_mech_ids": [
+              0
+            ]
+          },
+          "explanation": "Mechanism ID(s) [0] receive 0/65535 of mechanism emission split. Weights submitted on zero-emission mechanisms do not alter aggregate subnet dividends.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 15
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 45,
+      "epoch_block": 9792062,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 46,
+      "epoch_block": 9792061,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "NULL_CONSENSUS_WITH_YUMA_FLAGS",
+          "severity": "warning",
+          "title": "SubnetEpochConsensus is Null; Yuma3On / LiquidAlphaOn are bypassed on-chain",
+          "observed": {
+            "SubnetEpochConsensus": "Null",
+            "Yuma3On": true,
+            "LiquidAlphaOn": false
+          },
+          "explanation": "In run_epoch.rs (lines 740, 930), EpochConsensus::Null skips the Yuma algorithm completely, assigning incentive from the largest-stake validator and stake-proportional dividends. Yuma3On and LiquidAlphaOn flags have no effect while Null consensus is active.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 47,
+      "epoch_block": 9792193,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 3
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 48,
+      "epoch_block": 9792059,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 49,
+      "epoch_block": 9792058,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 15
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 50,
+      "epoch_block": 9792057,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 14
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 51,
+      "epoch_block": 9792056,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 52,
+      "epoch_block": 9792055,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 14
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 53,
+      "epoch_block": 9792054,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 54,
+      "epoch_block": 9792053,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 55,
+      "epoch_block": 9792052,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 6
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 56,
+      "epoch_block": 9792051,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 13
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 57,
+      "epoch_block": 9792182,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "NULL_CONSENSUS_WITH_YUMA_FLAGS",
+          "severity": "warning",
+          "title": "SubnetEpochConsensus is Null; Yuma3On / LiquidAlphaOn are bypassed on-chain",
+          "observed": {
+            "SubnetEpochConsensus": "Null",
+            "Yuma3On": true,
+            "LiquidAlphaOn": false
+          },
+          "explanation": "In run_epoch.rs (lines 740, 930), EpochConsensus::Null skips the Yuma algorithm completely, assigning incentive from the largest-stake validator and stake-proportional dividends. Yuma3On and LiquidAlphaOn flags have no effect while Null consensus is active.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 58,
+      "epoch_block": 9792199,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "NULL_CONSENSUS_WITH_YUMA_FLAGS",
+          "severity": "warning",
+          "title": "SubnetEpochConsensus is Null; Yuma3On / LiquidAlphaOn are bypassed on-chain",
+          "observed": {
+            "SubnetEpochConsensus": "Null",
+            "Yuma3On": true,
+            "LiquidAlphaOn": false
+          },
+          "explanation": "In run_epoch.rs (lines 740, 930), EpochConsensus::Null skips the Yuma algorithm completely, assigning incentive from the largest-stake validator and stake-proportional dividends. Yuma3On and LiquidAlphaOn flags have no effect while Null consensus is active.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 59,
+      "epoch_block": 9791912,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 60,
+      "epoch_block": 9792047,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 12
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 61,
+      "epoch_block": 9792046,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 62,
+      "epoch_block": 9792045,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 17
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 63,
+      "epoch_block": 9792044,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 64,
+      "epoch_block": 9792043,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 20
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 65,
+      "epoch_block": 9792042,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 66,
+      "epoch_block": 9792041,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 8
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 67,
+      "epoch_block": 9792040,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 9
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 68,
+      "epoch_block": 9792039,
+      "mechanism_count": 2,
+      "findings": []
+    },
+    {
+      "netuid": 69,
+      "epoch_block": 9792038,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 9
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 70,
+      "epoch_block": 9791913,
+      "mechanism_count": 2,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 71,
+      "epoch_block": 9792036,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 8
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 72,
+      "epoch_block": 9792035,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 12
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 73,
+      "epoch_block": 9792034,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 74,
+      "epoch_block": 9792033,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "LA_WITHOUT_YUMA3",
+          "severity": "warning",
+          "title": "LiquidAlphaOn is enabled while Yuma3On is disabled (inactive on-chain)",
+          "observed": {
+            "LiquidAlphaOn": true,
+            "Yuma3On": false,
+            "AlphaValues": [
+              45875,
+              58982
+            ],
+            "AlphaSigmoidSteepness": 1000
+          },
+          "explanation": "In run_epoch.rs, the Liquid Alpha EMA branch executes only when Yuma3On is true. When Yuma3On is false, the classic Yuma path uses BondsMovingAverage instead, so LiquidAlphaOn, AlphaValues, and AlphaSigmoidSteepness have no effect on dividends.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 11
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 75,
+      "epoch_block": 9792032,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 11
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 76,
+      "epoch_block": 9792168,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 77,
+      "epoch_block": 9792030,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 18
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 78,
+      "epoch_block": 9792166,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 3
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 79,
+      "epoch_block": 9792028,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 80,
+      "epoch_block": 9792027,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 18
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 81,
+      "epoch_block": 9792026,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 82,
+      "epoch_block": 9792018,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 2
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 83,
+      "epoch_block": 9792024,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 8
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 84,
+      "epoch_block": 9792159,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 85,
+      "epoch_block": 9792022,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 86,
+      "epoch_block": 9792153,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 87,
+      "epoch_block": 9792020,
+      "mechanism_count": 2,
+      "findings": [
+        {
+          "rule_id": "ZERO_EMISSION_MECHANISM",
+          "severity": "info",
+          "title": "One or more subnet mechanisms have zero emission split",
+          "observed": {
+            "MechanismCountCurrent": 2,
+            "MechanismEmissionSplit": [
+              0,
+              65535
+            ],
+            "zero_mech_ids": [
+              0
+            ]
+          },
+          "explanation": "Mechanism ID(s) [0] receive 0/65535 of mechanism emission split. Weights submitted on zero-emission mechanisms do not alter aggregate subnet dividends.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 12
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 88,
+      "epoch_block": 9792019,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 89,
+      "epoch_block": 9792019,
+      "mechanism_count": 2,
+      "findings": []
+    },
+    {
+      "netuid": 90,
+      "epoch_block": 9792180,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 9
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 91,
+      "epoch_block": 9792016,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 8
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 92,
+      "epoch_block": 9792048,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 4
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 93,
+      "epoch_block": 9792014,
+      "mechanism_count": 2,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 12
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 94,
+      "epoch_block": 9792013,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 95,
+      "epoch_block": 9792012,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 12
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 96,
+      "epoch_block": 9792011,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        },
+        {
+          "rule_id": "BONDS_PENALTY_MAX_PREV_CONSENSUS",
+          "severity": "info",
+          "title": "BondsPenalty is maxed (65535); Liquid Alpha references previous-epoch consensus",
+          "observed": {
+            "Yuma3On": true,
+            "LiquidAlphaOn": true,
+            "BondsPenalty": 65535
+          },
+          "explanation": "When Yuma3On and LiquidAlphaOn are both enabled and BondsPenalty equals 65535, the alpha sigmoid compares penalized weights against the prior epoch's consensus vector rather than the current epoch's consensus vector.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 97,
+      "epoch_block": 9792010,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 4
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 98,
+      "epoch_block": 9792009,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 7
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 99,
+      "epoch_block": 9792001,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 100,
+      "epoch_block": 9792007,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 6
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 101,
+      "epoch_block": 9792006,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 9
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 102,
+      "epoch_block": 9792005,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 6
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 103,
+      "epoch_block": 9792007,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 9
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 104,
+      "epoch_block": 9792003,
+      "mechanism_count": 2,
+      "findings": []
+    },
+    {
+      "netuid": 105,
+      "epoch_block": 9792002,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 35
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 106,
+      "epoch_block": 9792001,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "BONDS_PENALTY_MAX_PREV_CONSENSUS",
+          "severity": "info",
+          "title": "BondsPenalty is maxed (65535); Liquid Alpha references previous-epoch consensus",
+          "observed": {
+            "Yuma3On": true,
+            "LiquidAlphaOn": true,
+            "BondsPenalty": 65535
+          },
+          "explanation": "When Yuma3On and LiquidAlphaOn are both enabled and BondsPenalty equals 65535, the alpha sigmoid compares penalized weights against the prior epoch's consensus vector rather than the current epoch's consensus vector.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 107,
+      "epoch_block": 9792000,
+      "mechanism_count": 2,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 108,
+      "epoch_block": 9791905,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 7
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 109,
+      "epoch_block": 9792137,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 4
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 110,
+      "epoch_block": 9791997,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 18
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 111,
+      "epoch_block": 9791996,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "LA_WITHOUT_YUMA3",
+          "severity": "warning",
+          "title": "LiquidAlphaOn is enabled while Yuma3On is disabled (inactive on-chain)",
+          "observed": {
+            "LiquidAlphaOn": true,
+            "Yuma3On": false,
+            "AlphaValues": [
+              45875,
+              58982
+            ],
+            "AlphaSigmoidSteepness": 1000
+          },
+          "explanation": "In run_epoch.rs, the Liquid Alpha EMA branch executes only when Yuma3On is true. When Yuma3On is false, the classic Yuma path uses BondsMovingAverage instead, so LiquidAlphaOn, AlphaValues, and AlphaSigmoidSteepness have no effect on dividends.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 4
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 112,
+      "epoch_block": 9791995,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 7
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 113,
+      "epoch_block": 9792129,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 114,
+      "epoch_block": 9791993,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 19
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 115,
+      "epoch_block": 9791992,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 116,
+      "epoch_block": 9792276,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "NULL_CONSENSUS_WITH_YUMA_FLAGS",
+          "severity": "warning",
+          "title": "SubnetEpochConsensus is Null; Yuma3On / LiquidAlphaOn are bypassed on-chain",
+          "observed": {
+            "SubnetEpochConsensus": "Null",
+            "Yuma3On": true,
+            "LiquidAlphaOn": false
+          },
+          "explanation": "In run_epoch.rs (lines 740, 930), EpochConsensus::Null skips the Yuma algorithm completely, assigning incentive from the largest-stake validator and stake-proportional dividends. Yuma3On and LiquidAlphaOn flags have no effect while Null consensus is active.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 117,
+      "epoch_block": 9791990,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        },
+        {
+          "rule_id": "BONDS_PENALTY_MAX_PREV_CONSENSUS",
+          "severity": "info",
+          "title": "BondsPenalty is maxed (65535); Liquid Alpha references previous-epoch consensus",
+          "observed": {
+            "Yuma3On": true,
+            "LiquidAlphaOn": true,
+            "BondsPenalty": 65535
+          },
+          "explanation": "When Yuma3On and LiquidAlphaOn are both enabled and BondsPenalty equals 65535, the alpha sigmoid compares penalized weights against the prior epoch's consensus vector rather than the current epoch's consensus vector.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 118,
+      "epoch_block": 9791989,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 13
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 119,
+      "epoch_block": 9791988,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 12
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 120,
+      "epoch_block": 9791987,
+      "mechanism_count": 2,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 121,
+      "epoch_block": 9791986,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 8
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 122,
+      "epoch_block": 9791985,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 8
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 123,
+      "epoch_block": 9791984,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 17
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 124,
+      "epoch_block": 9791983,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 125,
+      "epoch_block": 9791982,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 12
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 126,
+      "epoch_block": 9791981,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 11
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 127,
+      "epoch_block": 9791980,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 8
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 128,
+      "epoch_block": 9791979,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 26
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 129,
+      "epoch_block": 9791970,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 10
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 130,
+      "epoch_block": 9792209,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 131,
+      "epoch_block": 9792031,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 3
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 132,
+      "epoch_block": 9792207,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 2
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 133,
+      "epoch_block": 9791983,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 5
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        },
+        {
+          "rule_id": "BONDS_PENALTY_MAX_PREV_CONSENSUS",
+          "severity": "info",
+          "title": "BondsPenalty is maxed (65535); Liquid Alpha references previous-epoch consensus",
+          "observed": {
+            "Yuma3On": true,
+            "LiquidAlphaOn": true,
+            "BondsPenalty": 65535
+          },
+          "explanation": "When Yuma3On and LiquidAlphaOn are both enabled and BondsPenalty equals 65535, the alpha sigmoid compares penalized weights against the prior epoch's consensus vector rather than the current epoch's consensus vector.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 134,
+      "epoch_block": 9792213,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 2
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 135,
+      "epoch_block": 9792292,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "NULL_CONSENSUS_WITH_YUMA_FLAGS",
+          "severity": "warning",
+          "title": "SubnetEpochConsensus is Null; Yuma3On / LiquidAlphaOn are bypassed on-chain",
+          "observed": {
+            "SubnetEpochConsensus": "Null",
+            "Yuma3On": true,
+            "LiquidAlphaOn": false
+          },
+          "explanation": "In run_epoch.rs (lines 740, 930), EpochConsensus::Null skips the Yuma algorithm completely, assigning incentive from the largest-stake validator and stake-proportional dividends. Yuma3On and LiquidAlphaOn flags have no effect while Null consensus is active.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/epoch/run_epoch.rs"
+        },
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 136,
+      "epoch_block": 9792233,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 3
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 137,
+      "epoch_block": 9792216,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 3
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 138,
+      "epoch_block": 9792057,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 3
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 139,
+      "epoch_block": 9791917,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 4
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 140,
+      "epoch_block": 9792251,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 6
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 141,
+      "epoch_block": 9792203,
+      "mechanism_count": 1,
+      "findings": []
+    },
+    {
+      "netuid": 142,
+      "epoch_block": 9791929,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 3
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "netuid": 143,
+      "epoch_block": 9792235,
+      "mechanism_count": 1,
+      "findings": [
+        {
+          "rule_id": "CR_DISABLED",
+          "severity": "info",
+          "title": "CommitRevealWeightsEnabled is false (plaintext weights visible before epoch close)",
+          "observed": {
+            "CommitRevealWeightsEnabled": false,
+            "validator_permit_count": 1
+          },
+          "explanation": "With commit-reveal disabled, validator weights are written in plaintext prior to epoch resolution, allowing peers to read and copy weights within the same epoch.",
+          "source_ref": "https://github.com/raofoundation/subtensor/blob/main/pallets/subtensor/src/lib.rs"
+        }
+      ]
+    }
+  ]
+}

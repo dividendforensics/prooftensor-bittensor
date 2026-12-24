@@ -1,0 +1,2893 @@
+{
+  "captured_at_utc": "2026-12-24T11:41:58Z",
+  "captured_date": "2026-12-24",
+  "total_networks_on_chain": 144,
+  "attempted_non_root": 143,
+  "replayed_ok": 143,
+  "rpc_errors": 0,
+  "all_within_001_pct": 131,
+  "single_mech_total": 133,
+  "single_mech_within_001_pct": 126,
+  "single_mech_pass_rate_pct": 94.74,
+  "multi_mech_total": 10,
+  "multi_mech_within_001_pct": 5,
+  "elapsed_sec": 1352.8,
+  "errors": [],
+  "subnets": [
+    {
+      "netuid": 1,
+      "epoch_block": 9792116,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00424,
+      "max_inc_err_pct": 0.00071,
+      "l1_half_div_pct": 0.0049,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 2,
+      "epoch_block": 9792105,
+      "n_uids": 256,
+      "active_validators": 4,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": true,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00096,
+      "max_inc_err_pct": 0.0024,
+      "l1_half_div_pct": 0.00111,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 3,
+      "epoch_block": 9792104,
+      "n_uids": 1310,
+      "active_validators": 12,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.07936,
+      "max_inc_err_pct": 0.00977,
+      "l1_half_div_pct": 0.07936,
+      "within_001_pct": false
+    },
+    {
+      "netuid": 4,
+      "epoch_block": 9792103,
+      "n_uids": 256,
+      "active_validators": 9,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 1,
+      "max_div_err_pct": 0.00169,
+      "max_inc_err_pct": 0.00119,
+      "l1_half_div_pct": 0.00392,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 5,
+      "epoch_block": 9792102,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00318,
+      "max_inc_err_pct": 0.00111,
+      "l1_half_div_pct": 0.00336,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 6,
+      "epoch_block": 9792101,
+      "n_uids": 256,
+      "active_validators": 9,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00126,
+      "max_inc_err_pct": 0.00246,
+      "l1_half_div_pct": 0.00251,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 7,
+      "epoch_block": 9791872,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.001,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00117,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 8,
+      "epoch_block": 9792099,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00215,
+      "max_inc_err_pct": 0.12935,
+      "l1_half_div_pct": 0.00358,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 9,
+      "epoch_block": 9792098,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00261,
+      "max_inc_err_pct": 0.00026,
+      "l1_half_div_pct": 0.00475,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 10,
+      "epoch_block": 9792097,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00514,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00535,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 11,
+      "epoch_block": 9792096,
+      "n_uids": 256,
+      "active_validators": 6,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 100000,
+      "max_div_err_pct": 0.00097,
+      "max_inc_err_pct": 0.00188,
+      "l1_half_div_pct": 0.00163,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 12,
+      "epoch_block": 9792095,
+      "n_uids": 64,
+      "active_validators": 6,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        65535,
+        0
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 1,
+      "max_div_err_pct": 0.00139,
+      "max_inc_err_pct": 0.00393,
+      "l1_half_div_pct": 0.00177,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 13,
+      "epoch_block": 9792094,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00239,
+      "max_inc_err_pct": 0.14069,
+      "l1_half_div_pct": 0.00302,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 14,
+      "epoch_block": 9792093,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 1,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 15,
+      "epoch_block": 9792092,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": true,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00115,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00229,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 16,
+      "epoch_block": 9792087,
+      "n_uids": 84,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00045,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00045,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 17,
+      "epoch_block": 9792090,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00235,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00488,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 18,
+      "epoch_block": 9790413,
+      "n_uids": 257,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 180000,
+      "max_div_err_pct": 0.00178,
+      "max_inc_err_pct": 0.01498,
+      "l1_half_div_pct": 0.00178,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 19,
+      "epoch_block": 9788129,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 0,
+      "max_div_err_pct": 0.00114,
+      "max_inc_err_pct": 0.00378,
+      "l1_half_div_pct": 0.00178,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 20,
+      "epoch_block": 9792088,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00275,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00295,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 21,
+      "epoch_block": 9792086,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00206,
+      "max_inc_err_pct": 0.00661,
+      "l1_half_div_pct": 0.00309,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 22,
+      "epoch_block": 9792085,
+      "n_uids": 256,
+      "active_validators": 4,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00153,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00153,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 23,
+      "epoch_block": 9792084,
+      "n_uids": 256,
+      "active_validators": 14,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0061,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00625,
+      "within_001_pct": true
+    },
+    {
+      "netuid": 24,
+      "epoch_block": 9792083,
+      "n_uids": 1024,
+      "active_validators": 33,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.07832,
+      "max_inc_err_pct": 0.00144,
+      "l1_half_div_pct": 0.12457,
+      "within_001_pct": false
+    },
+    {
+      "netuid": 25,
+      "epoch_block": 9792082,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00257,
+      "max_inc_err_pct": 0.01089,
+      "l1_half_div_pct": 0.0044,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 26,
+      "epoch_block": 9791831,
+      "n_uids": 228,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00088,
+      "max_inc_err_pct": 0.00031,
+      "l1_half_div_pct": 0.00088,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 27,
+      "epoch_block": 9792080,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00113,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00286,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 28,
+      "epoch_block": 9792079,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 0,
+      "max_div_err_pct": 0.00123,
+      "max_inc_err_pct": 0.0057,
+      "l1_half_div_pct": 0.00229,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 29,
+      "epoch_block": 9792078,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 600000,
+      "max_div_err_pct": 0.00144,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0019,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 30,
+      "epoch_block": 9792077,
+      "n_uids": 70,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0026,
+      "max_inc_err_pct": 0.04262,
+      "l1_half_div_pct": 0.00552,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 31,
+      "epoch_block": 9792076,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.002,
+      "max_inc_err_pct": 0.00117,
+      "l1_half_div_pct": 0.00224,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 32,
+      "epoch_block": 9792075,
+      "n_uids": 256,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00058,
+      "max_inc_err_pct": 0.06453,
+      "l1_half_div_pct": 0.00058,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 33,
+      "epoch_block": 9792074,
+      "n_uids": 256,
+      "active_validators": 6,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00107,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00193,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 34,
+      "epoch_block": 9792073,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 500000,
+      "max_div_err_pct": 0.00036,
+      "max_inc_err_pct": 0.00145,
+      "l1_half_div_pct": 0.00056,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 35,
+      "epoch_block": 9791846,
+      "n_uids": 256,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00097,
+      "max_inc_err_pct": 0.0014,
+      "l1_half_div_pct": 0.00097,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 36,
+      "epoch_block": 9792043,
+      "n_uids": 87,
+      "active_validators": 4,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00101,
+      "max_inc_err_pct": 0.00219,
+      "l1_half_div_pct": 0.00101,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 37,
+      "epoch_block": 9792070,
+      "n_uids": 256,
+      "active_validators": 19,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.04701,
+      "max_inc_err_pct": 0.00039,
+      "l1_half_div_pct": 0.06747,
+      "within_001_pct": false
+    },
+    {
+      "netuid": 38,
+      "epoch_block": 9792144,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00311,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00311,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 39,
+      "epoch_block": 9792068,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 500000,
+      "max_div_err_pct": 0.00253,
+      "max_inc_err_pct": 0.00149,
+      "l1_half_div_pct": 0.00334,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 40,
+      "epoch_block": 9792067,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00122,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00245,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 41,
+      "epoch_block": 9792066,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 950000,
+      "max_div_err_pct": 0.00257,
+      "max_inc_err_pct": 0.02179,
+      "l1_half_div_pct": 0.00302,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 42,
+      "epoch_block": 9792065,
+      "n_uids": 440,
+      "active_validators": 18,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.02173,
+      "max_inc_err_pct": 0.00071,
+      "l1_half_div_pct": 0.05048,
+      "within_001_pct": false
+    },
+    {
+      "netuid": 43,
+      "epoch_block": 9792064,
+      "n_uids": 256,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0002,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0002,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 44,
+      "epoch_block": 9792063,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        0,
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.24772,
+      "max_inc_err_pct": 0.00111,
+      "l1_half_div_pct": 0.24845,
+      "within_001_pct": false,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 45,
+      "epoch_block": 9792062,
+      "n_uids": 256,
+      "active_validators": 9,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00271,
+      "max_inc_err_pct": 0.05837,
+      "l1_half_div_pct": 0.00329,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 46,
+      "epoch_block": 9792061,
+      "n_uids": 256,
+      "active_validators": 17,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0263,
+      "max_inc_err_pct": 0.00152,
+      "l1_half_div_pct": 0.0433,
+      "within_001_pct": false
+    },
+    {
+      "netuid": 47,
+      "epoch_block": 9792193,
+      "n_uids": 256,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 4e-05,
+      "max_inc_err_pct": 0.0565,
+      "l1_half_div_pct": 4e-05,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 48,
+      "epoch_block": 9792059,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00547,
+      "max_inc_err_pct": 0.00125,
+      "l1_half_div_pct": 0.00547,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 49,
+      "epoch_block": 9792058,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00357,
+      "max_inc_err_pct": 0.00105,
+      "l1_half_div_pct": 0.00357,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 50,
+      "epoch_block": 9792057,
+      "n_uids": 256,
+      "active_validators": 6,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00186,
+      "max_inc_err_pct": 0.03604,
+      "l1_half_div_pct": 0.00211,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 51,
+      "epoch_block": 9792056,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 500000,
+      "max_div_err_pct": 0.00129,
+      "max_inc_err_pct": 0.06066,
+      "l1_half_div_pct": 0.0025,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 52,
+      "epoch_block": 9792055,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00481,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00501,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 53,
+      "epoch_block": 9792054,
+      "n_uids": 256,
+      "active_validators": 13,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00245,
+      "max_inc_err_pct": 0.00151,
+      "l1_half_div_pct": 0.00353,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 54,
+      "epoch_block": 9792053,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00281,
+      "max_inc_err_pct": 0.04212,
+      "l1_half_div_pct": 0.00301,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 55,
+      "epoch_block": 9792052,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00084,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00113,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 56,
+      "epoch_block": 9792051,
+      "n_uids": 256,
+      "active_validators": 12,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00243,
+      "max_inc_err_pct": 0.00284,
+      "l1_half_div_pct": 0.00413,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 57,
+      "epoch_block": 9792182,
+      "n_uids": 10,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true
+    },
+    {
+      "netuid": 58,
+      "epoch_block": 9792199,
+      "n_uids": 583,
+      "active_validators": 75,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.32493,
+      "max_inc_err_pct": 0.00204,
+      "l1_half_div_pct": 0.54716,
+      "within_001_pct": false
+    },
+    {
+      "netuid": 59,
+      "epoch_block": 9791912,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00028,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00048,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 60,
+      "epoch_block": 9792047,
+      "n_uids": 256,
+      "active_validators": 9,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.003,
+      "max_inc_err_pct": 0.00076,
+      "l1_half_div_pct": 0.00437,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 61,
+      "epoch_block": 9792046,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00079,
+      "max_inc_err_pct": 0.03772,
+      "l1_half_div_pct": 0.00178,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 62,
+      "epoch_block": 9792045,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00477,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00508,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 63,
+      "epoch_block": 9792044,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00347,
+      "max_inc_err_pct": 0.00047,
+      "l1_half_div_pct": 0.0038,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 64,
+      "epoch_block": 9792043,
+      "n_uids": 256,
+      "active_validators": 13,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00193,
+      "max_inc_err_pct": 0.00142,
+      "l1_half_div_pct": 0.00473,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 65,
+      "epoch_block": 9792042,
+      "n_uids": 256,
+      "active_validators": 13,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0031,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00553,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 66,
+      "epoch_block": 9792041,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00115,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00214,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 67,
+      "epoch_block": 9792040,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00291,
+      "max_inc_err_pct": 0.01771,
+      "l1_half_div_pct": 0.00344,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 68,
+      "epoch_block": 9792039,
+      "n_uids": 64,
+      "active_validators": 6,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        46812,
+        18723
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 1,
+      "max_div_err_pct": 0.00093,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00137,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 69,
+      "epoch_block": 9792038,
+      "n_uids": 256,
+      "active_validators": 9,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 70,
+      "epoch_block": 9791913,
+      "n_uids": 128,
+      "active_validators": 4,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        13107,
+        52428
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00162,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00277,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 71,
+      "epoch_block": 9792036,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00059,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00114,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 72,
+      "epoch_block": 9792035,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0022,
+      "max_inc_err_pct": 0.00137,
+      "l1_half_div_pct": 0.00408,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 73,
+      "epoch_block": 9792034,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00306,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00306,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 74,
+      "epoch_block": 9792033,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": true,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00391,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00416,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 75,
+      "epoch_block": 9792032,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00261,
+      "max_inc_err_pct": 0.20858,
+      "l1_half_div_pct": 0.00499,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 76,
+      "epoch_block": 9792168,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00105,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00149,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 77,
+      "epoch_block": 9792030,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00336,
+      "max_inc_err_pct": 0.0022,
+      "l1_half_div_pct": 0.00426,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 78,
+      "epoch_block": 9792166,
+      "n_uids": 256,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 79,
+      "epoch_block": 9792028,
+      "n_uids": 256,
+      "active_validators": 1,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.00226,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 80,
+      "epoch_block": 9792027,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00188,
+      "max_inc_err_pct": 0.00266,
+      "l1_half_div_pct": 0.00339,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 81,
+      "epoch_block": 9792026,
+      "n_uids": 256,
+      "active_validators": 6,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00161,
+      "max_inc_err_pct": 0.01253,
+      "l1_half_div_pct": 0.00191,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 82,
+      "epoch_block": 9792018,
+      "n_uids": 82,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.00178,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 83,
+      "epoch_block": 9792024,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00106,
+      "max_inc_err_pct": 0.00211,
+      "l1_half_div_pct": 0.0021,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 84,
+      "epoch_block": 9792159,
+      "n_uids": 256,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00127,
+      "max_inc_err_pct": 0.0036,
+      "l1_half_div_pct": 0.00127,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 85,
+      "epoch_block": 9792022,
+      "n_uids": 256,
+      "active_validators": 4,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00181,
+      "max_inc_err_pct": 0.00076,
+      "l1_half_div_pct": 0.00182,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 86,
+      "epoch_block": 9792153,
+      "n_uids": 11,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00092,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00092,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 87,
+      "epoch_block": 9792020,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        0,
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.14334,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.18479,
+      "within_001_pct": false,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 88,
+      "epoch_block": 9792019,
+      "n_uids": 256,
+      "active_validators": 12,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0062,
+      "max_inc_err_pct": 0.00432,
+      "l1_half_div_pct": 0.00654,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 89,
+      "epoch_block": 9792019,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        52428,
+        13107
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 0,
+      "max_div_err_pct": 0.00428,
+      "max_inc_err_pct": 0.0162,
+      "l1_half_div_pct": 0.00588,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 90,
+      "epoch_block": 9792180,
+      "n_uids": 165,
+      "active_validators": 9,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00144,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00152,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 91,
+      "epoch_block": 9792016,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00187,
+      "max_inc_err_pct": 0.00087,
+      "l1_half_div_pct": 0.00298,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 92,
+      "epoch_block": 9792048,
+      "n_uids": 256,
+      "active_validators": 4,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00085,
+      "max_inc_err_pct": 0.01967,
+      "l1_half_div_pct": 0.00085,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 93,
+      "epoch_block": 9792014,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        1311,
+        64224
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.02236,
+      "max_inc_err_pct": 0.00083,
+      "l1_half_div_pct": 0.02441,
+      "within_001_pct": false,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 94,
+      "epoch_block": 9792013,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00155,
+      "max_inc_err_pct": 0.00134,
+      "l1_half_div_pct": 0.00227,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 95,
+      "epoch_block": 9792012,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00494,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0061,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 96,
+      "epoch_block": 9792011,
+      "n_uids": 256,
+      "active_validators": 7,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": true,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00095,
+      "max_inc_err_pct": 0.00634,
+      "l1_half_div_pct": 0.00156,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 97,
+      "epoch_block": 9792010,
+      "n_uids": 256,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 500000,
+      "max_div_err_pct": 0.00114,
+      "max_inc_err_pct": 0.00104,
+      "l1_half_div_pct": 0.00114,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 98,
+      "epoch_block": 9792009,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00132,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00143,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 99,
+      "epoch_block": 9792001,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 100,
+      "epoch_block": 9792007,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00044,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00073,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 101,
+      "epoch_block": 9792006,
+      "n_uids": 256,
+      "active_validators": 9,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00338,
+      "max_inc_err_pct": 0.00133,
+      "l1_half_div_pct": 0.00392,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 102,
+      "epoch_block": 9792005,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00078,
+      "max_inc_err_pct": 0.00058,
+      "l1_half_div_pct": 0.00078,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 103,
+      "epoch_block": 9792007,
+      "n_uids": 256,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00026,
+      "max_inc_err_pct": 0.00113,
+      "l1_half_div_pct": 0.00026,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 104,
+      "epoch_block": 9792003,
+      "n_uids": 64,
+      "active_validators": 1,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        3277,
+        62258
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 0,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 105,
+      "epoch_block": 9792002,
+      "n_uids": 256,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00094,
+      "max_inc_err_pct": 0.1178,
+      "l1_half_div_pct": 0.00097,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 106,
+      "epoch_block": 9792001,
+      "n_uids": 256,
+      "active_validators": 13,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": true,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00177,
+      "max_inc_err_pct": 0.00054,
+      "l1_half_div_pct": 0.00502,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 107,
+      "epoch_block": 9792000,
+      "n_uids": 100,
+      "active_validators": 9,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        55705,
+        9830
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.03857,
+      "max_inc_err_pct": 0.00711,
+      "l1_half_div_pct": 0.04233,
+      "within_001_pct": false,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 108,
+      "epoch_block": 9791905,
+      "n_uids": 256,
+      "active_validators": 6,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0011,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00125,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 109,
+      "epoch_block": 9792137,
+      "n_uids": 256,
+      "active_validators": 4,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 110,
+      "epoch_block": 9791997,
+      "n_uids": 256,
+      "active_validators": 12,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0055,
+      "max_inc_err_pct": 0.00109,
+      "l1_half_div_pct": 0.00701,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 111,
+      "epoch_block": 9791996,
+      "n_uids": 256,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": true,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00098,
+      "max_inc_err_pct": 0.00145,
+      "l1_half_div_pct": 0.00098,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 112,
+      "epoch_block": 9791995,
+      "n_uids": 256,
+      "active_validators": 6,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00197,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00235,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 113,
+      "epoch_block": 9792129,
+      "n_uids": 256,
+      "active_validators": 4,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00093,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0015,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 114,
+      "epoch_block": 9791993,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0016,
+      "max_inc_err_pct": 0.00398,
+      "l1_half_div_pct": 0.00252,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 115,
+      "epoch_block": 9791992,
+      "n_uids": 256,
+      "active_validators": 12,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00169,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00388,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 116,
+      "epoch_block": 9792276,
+      "n_uids": 512,
+      "active_validators": 16,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.07093,
+      "max_inc_err_pct": 0.0009,
+      "l1_half_div_pct": 0.11916,
+      "within_001_pct": false
+    },
+    {
+      "netuid": 117,
+      "epoch_block": 9791990,
+      "n_uids": 209,
+      "active_validators": 5,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": true,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00108,
+      "max_inc_err_pct": 0.01495,
+      "l1_half_div_pct": 0.00156,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 118,
+      "epoch_block": 9791989,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00504,
+      "max_inc_err_pct": 0.00134,
+      "l1_half_div_pct": 0.00673,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 119,
+      "epoch_block": 9791988,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00137,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00308,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 120,
+      "epoch_block": 9791987,
+      "n_uids": 1000,
+      "active_validators": 13,
+      "mechanism_count": 2,
+      "mechanism_emission_split": [
+        58982,
+        6553
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.04352,
+      "max_inc_err_pct": 0.00204,
+      "l1_half_div_pct": 0.0443,
+      "within_001_pct": false
+    },
+    {
+      "netuid": 121,
+      "epoch_block": 9791986,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00334,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00337,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 122,
+      "epoch_block": 9791985,
+      "n_uids": 103,
+      "active_validators": 4,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00026,
+      "max_inc_err_pct": 0.00046,
+      "l1_half_div_pct": 0.00027,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 123,
+      "epoch_block": 9791984,
+      "n_uids": 256,
+      "active_validators": 6,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00116,
+      "max_inc_err_pct": 0.10005,
+      "l1_half_div_pct": 0.00187,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 124,
+      "epoch_block": 9791983,
+      "n_uids": 256,
+      "active_validators": 10,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00489,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00598,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 125,
+      "epoch_block": 9791982,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00242,
+      "max_inc_err_pct": 0.00183,
+      "l1_half_div_pct": 0.00374,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 126,
+      "epoch_block": 9791981,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00204,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00354,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 127,
+      "epoch_block": 9791980,
+      "n_uids": 256,
+      "active_validators": 8,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00367,
+      "max_inc_err_pct": 0.00043,
+      "l1_half_div_pct": 0.00498,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 128,
+      "epoch_block": 9791979,
+      "n_uids": 256,
+      "active_validators": 11,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": false,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00227,
+      "max_inc_err_pct": 0.00103,
+      "l1_half_div_pct": 0.00418,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 129,
+      "epoch_block": 9791970,
+      "n_uids": 244,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00126,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00126,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 130,
+      "epoch_block": 9792209,
+      "n_uids": 256,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00062,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00062,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 131,
+      "epoch_block": 9792031,
+      "n_uids": 13,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00091,
+      "max_inc_err_pct": 0.00056,
+      "l1_half_div_pct": 0.00091,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 132,
+      "epoch_block": 9792207,
+      "n_uids": 256,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.00485,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 133,
+      "epoch_block": 9791983,
+      "n_uids": 38,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": true,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00077,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00077,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 134,
+      "epoch_block": 9792213,
+      "n_uids": 256,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0005,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0005,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 135,
+      "epoch_block": 9792292,
+      "n_uids": 6,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "epoch_consensus": "null",
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.00105,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true
+    },
+    {
+      "netuid": 136,
+      "epoch_block": 9792233,
+      "n_uids": 43,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 137,
+      "epoch_block": 9792216,
+      "n_uids": 111,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 1e-05,
+      "max_inc_err_pct": 0.00011,
+      "l1_half_div_pct": 1e-05,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 138,
+      "epoch_block": 9792057,
+      "n_uids": 213,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0025,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0025,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 139,
+      "epoch_block": 9791917,
+      "n_uids": 50,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00024,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00024,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 140,
+      "epoch_block": 9792251,
+      "n_uids": 30,
+      "active_validators": 3,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00061,
+      "max_inc_err_pct": 0.00042,
+      "l1_half_div_pct": 0.00061,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 141,
+      "epoch_block": 9792203,
+      "n_uids": 4,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00074,
+      "max_inc_err_pct": 0.00025,
+      "l1_half_div_pct": 0.00074,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 142,
+      "epoch_block": 9791929,
+      "n_uids": 151,
+      "active_validators": 2,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.00343,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.00343,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    },
+    {
+      "netuid": 143,
+      "epoch_block": 9792235,
+      "n_uids": 1,
+      "active_validators": 0,
+      "mechanism_count": 1,
+      "mechanism_emission_split": [
+        65535
+      ],
+      "yuma3_on": true,
+      "liquid_alpha_on": false,
+      "kappa": 32767,
+      "bonds_penalty": 65535,
+      "bonds_moving_average": 900000,
+      "max_div_err_pct": 0.0,
+      "max_inc_err_pct": 0.0,
+      "l1_half_div_pct": 0.0,
+      "within_001_pct": true,
+      "epoch_consensus": "yuma"
+    }
+  ],
+  "yuma_single_mech_total": 123,
+  "yuma_single_mech_within_001_pct": 123,
+  "yuma_single_mech_pass_rate_pct": 100.0,
+  "null_consensus_total": 11,
+  "null_consensus_within_001_pct": 3
+}
