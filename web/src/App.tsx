@@ -109,9 +109,9 @@ export default function App() {
       <section className="kpi-grid">
         <div className="kpi">
           <div className="kpi-val">
-            {SWEEP_META.yuma_single_mech_within_001_pct} / {SWEEP_META.yuma_single_mech_total}
+            {SWEEP_META.yuma_all_within_001_pct} / {SWEEP_META.yuma_all_total}
           </div>
-          <div className="kpi-label">Yuma Single-Mech (&lt;0.01%) · {SWEEP_META.captured_date}</div>
+          <div className="kpi-label">All Yuma Subnets (&lt;0.01%) · {SWEEP_META.captured_date}</div>
         </div>
         <div className="kpi">
           <div className="kpi-val cyan">
@@ -332,6 +332,9 @@ export default function App() {
                 </div>
                 <div className="mono" style={{ fontSize: "0.8rem", color: "#a7f3d0", marginTop: 4 }}>
                   Baseline multi-epoch drift (0 overrides): max {activeCase.result.baseline_multi_epoch_drift.max_div_err_pp.toFixed(4)}pp · L1/2 {activeCase.result.baseline_multi_epoch_drift.l1_half_div_err_pct.toFixed(4)}%
+                  {typeof activeCase.result.warmup_epochs_excluded === "number" && activeCase.result.warmup_epochs_excluded > 0
+                    ? ` · Warmup excluded: ${activeCase.result.warmup_epochs_excluded} epoch(s)`
+                    : ""}
                 </div>
               </div>
 

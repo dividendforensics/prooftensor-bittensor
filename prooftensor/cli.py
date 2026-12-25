@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
+from prooftensor import __version__
 from prooftensor.chain_reader import (
     ARCHIVE_RPC,
     load_consecutive_epochs,
@@ -100,6 +101,10 @@ def _cmd_whatif(args: argparse.Namespace) -> int:
         epochs = load_consecutive_epochs(
             args.netuid, num_epochs=args.epochs, end_block=args.block, rpc_url=args.rpc_url
         )
+        if getattr(args, "save_snapshots", None):
+            out_dir = Path(args.save_snapshots)
+            for ep in epochs:
+                save_snapshot(ep, out_dir / f"block_{ep['epoch_block']}.json")
 
     res = run_whatif(
         epochs,
@@ -114,7 +119,7 @@ def _cmd_whatif(args: argparse.Namespace) -> int:
     drift = res["baseline_multi_epoch_drift"]
     print(f"=== ProofTensor What-If: SN{res['netuid']} ({res['epochs_count']} epochs: {res['start_block']} -> {res['end_block']}) ===")
     print(f"  overrides              : {json.dumps(res['overrides'])}")
-    print(f"  baseline multi-ep drift: max_div_err={drift['max_div_err_pp']:.4f}pp  L1/2={drift['l1_half_div_pct' if 'l1_half_div_pct' in drift else 'l1_half_div_err_pct']:.4f}%")
+    print(f"  baseline multi-ep drift: max_div_err={drift['max_div_err_pp']:.4f}pp  L1/2={drift['l1_half_div_err_pct']:.4f}%")
     print(f"  mean miner turnover    : {res['mean_miner_turnover_l1_half']:.4f} (L1/2)")
     print(f"  ASSUMPTION             : {res['assumption']}")
     print(f"  {'Hotkey':22}  {'Base%':>8}  {'New%':>8}  {'Delta(pp)':>9}")
@@ -132,6 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="prooftensor",
         description="Replay any Bittensor subnet's real epoch, lint settings, and test changes before going on-chain.",
     )
+    parser.add_argument("--version", action="version", version=f"prooftensor {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_rep = sub.add_parser("replay", help="Replay a real mainnet epoch and compare against on-chain dividends.")
@@ -158,6 +164,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_wi.add_argument("--epochs", type=int, default=6)
     p_wi.add_argument("--rpc-url", default=ARCHIVE_RPC)
     p_wi.add_argument("--from-snapshots", default=None, help="Directory of saved consecutive epoch JSONs.")
+    p_wi.add_argument("--save-snapshots", default=None, help="Save fetched consecutive epoch JSONs to directory.")
     p_wi.add_argument("--set", action="append", default=[], help="Override parameter (e.g., yuma3_enabled=true).")
     p_wi.add_argument("--add-copier", action="store_true", help="Sweep a virtual weight-copier across lags 0..3.")
     p_wi.add_argument("--copier-stake-frac", type=float, default=0.10)

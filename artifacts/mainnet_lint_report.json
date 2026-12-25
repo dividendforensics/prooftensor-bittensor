@@ -1,5 +1,6 @@
 {
-  "captured_at_utc": "2026-12-24T11:41:58Z",
+  "version": "0.4.0",
+  "captured_at_utc": "2026-12-24T13:59:52Z",
   "captured_date": "2026-12-24",
   "subnets_checked": 143,
   "counts_by_rule": {
@@ -165,7 +166,7 @@
     },
     {
       "netuid": 3,
-      "epoch_block": 9792104,
+      "epoch_block": 9792824,
       "mechanism_count": 1,
       "findings": [
         {
@@ -400,7 +401,7 @@
     },
     {
       "netuid": 23,
-      "epoch_block": 9792084,
+      "epoch_block": 9792804,
       "mechanism_count": 1,
       "findings": [
         {
@@ -418,7 +419,7 @@
     },
     {
       "netuid": 24,
-      "epoch_block": 9792083,
+      "epoch_block": 9792803,
       "mechanism_count": 1,
       "findings": [
         {
@@ -568,7 +569,7 @@
     },
     {
       "netuid": 37,
-      "epoch_block": 9792070,
+      "epoch_block": 9792790,
       "mechanism_count": 1,
       "findings": []
     },
@@ -634,7 +635,7 @@
     },
     {
       "netuid": 42,
-      "epoch_block": 9792065,
+      "epoch_block": 9792785,
       "mechanism_count": 1,
       "findings": [
         {
@@ -658,7 +659,7 @@
     },
     {
       "netuid": 44,
-      "epoch_block": 9792063,
+      "epoch_block": 9792783,
       "mechanism_count": 2,
       "findings": [
         {
@@ -711,7 +712,7 @@
     },
     {
       "netuid": 46,
-      "epoch_block": 9792061,
+      "epoch_block": 9792781,
       "mechanism_count": 1,
       "findings": [
         {
@@ -873,7 +874,7 @@
     },
     {
       "netuid": 57,
-      "epoch_block": 9792182,
+      "epoch_block": 9792902,
       "mechanism_count": 1,
       "findings": [
         {
@@ -903,7 +904,7 @@
     },
     {
       "netuid": 58,
-      "epoch_block": 9792199,
+      "epoch_block": 9792919,
       "mechanism_count": 1,
       "findings": [
         {
@@ -1369,7 +1370,7 @@
     },
     {
       "netuid": 87,
-      "epoch_block": 9792020,
+      "epoch_block": 9792740,
       "mechanism_count": 2,
       "findings": [
         {
@@ -1470,7 +1471,7 @@
     },
     {
       "netuid": 93,
-      "epoch_block": 9792014,
+      "epoch_block": 9792734,
       "mechanism_count": 2,
       "findings": [
         {
@@ -1723,7 +1724,7 @@
     },
     {
       "netuid": 107,
-      "epoch_block": 9792000,
+      "epoch_block": 9792720,
       "mechanism_count": 2,
       "findings": [
         {
@@ -1889,7 +1890,7 @@
     },
     {
       "netuid": 116,
-      "epoch_block": 9792276,
+      "epoch_block": 9792996,
       "mechanism_count": 1,
       "findings": [
         {
@@ -1985,7 +1986,7 @@
     },
     {
       "netuid": 120,
-      "epoch_block": 9791987,
+      "epoch_block": 9792707,
       "mechanism_count": 2,
       "findings": [
         {
@@ -2255,7 +2256,7 @@
     },
     {
       "netuid": 135,
-      "epoch_block": 9792292,
+      "epoch_block": 9793012,
       "mechanism_count": 1,
       "findings": [
         {

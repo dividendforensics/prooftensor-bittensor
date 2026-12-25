@@ -19,16 +19,22 @@ jobs:
           python-version: "3.11"
       - name: Install package cleanly
         run: pip install ".[dev]"
-      - name: Run replay, lint, what-if & mutation test suite
+      - name: Run full 27-test replay, lint, what-if, SCALE & mutation suite
         run: pytest tests/test_replay_lint_whatif.py -v
-      - name: Verify installed console script help
-        run: prooftensor --help
+      - name: Verify installed console script version & help
+        run: |
+          prooftensor --version
+          prooftensor --help
       - name: Replay saved mainnet fixture (SN2 Yuma3 + Liquid Alpha)
         run: prooftensor replay --from-snapshot tests/fixtures/epochs/sn2_9792105.json --json
+      - name: Replay saved multi-mechanism fixture (SN44)
+        run: prooftensor replay --from-snapshot tests/fixtures/epochs/sn44_*.json --json
       - name: Replay saved Null consensus fixture (SN57)
-        run: prooftensor replay --from-snapshot tests/fixtures/epochs/sn57_9792182.json --json
+        run: prooftensor replay --from-snapshot tests/fixtures/epochs/sn57_*.json --json
       - name: Lint saved mainnet fixture (SN74 LA-without-Yuma3)
         run: prooftensor lint --from-snapshot tests/fixtures/epochs/sn74_9792033.json --json
+      - name: What-If check on high-turnover volatile SN28
+        run: prooftensor whatif --from-snapshots tests/fixtures/whatif/sn28 --set yuma3_enabled=true --add-copier --json
       - name: What-If check from committed config change
         run: |
           python -c "import json, subprocess, sys; cfg=json.load(open('examples/ci_config_change.json')); args=['prooftensor','whatif','--from-snapshots',cfg['snapshots_dir'],'--json']; [args.extend(['--set',f'{k}={v}']) for k,v in cfg['overrides'].items()]; sys.exit(subprocess.call(args))"

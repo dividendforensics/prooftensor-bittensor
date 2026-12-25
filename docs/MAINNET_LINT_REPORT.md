@@ -1,4 +1,4 @@
-# Mainnet Configuration Lint Report (2026-12-24)
+# Mainnet Configuration Lint Report (2026-12-24, v0.4.0)
 
 Subnets checked: **143**. Zero arbitrary risk scores — every finding cites `raofoundation/subtensor` Rust code.
 

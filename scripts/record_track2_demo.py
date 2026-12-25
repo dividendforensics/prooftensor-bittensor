@@ -139,7 +139,7 @@ def capture_real_cli_output() -> str:
         blocks.append(label)
         blocks.extend(lines[:8])
         blocks.append("")
-    blocks.append("$ # Full 143-subnet sweep (2026-12-24): 123/123 Yuma single-mech, 131/143 total <0.01%, 0 RPC errors")
+    blocks.append("$ # Full 143-subnet sweep (v0.4.0): 132/132 Yuma (100%), 138/143 total <0.01%, 0 RPC errors")
     return "\n".join(blocks)
 
 
@@ -242,9 +242,9 @@ async def act_s4_whatif(page, dur: float, t0: float) -> float:
     await page.mouse.wheel(0, 480)
     await page.wait_for_timeout(400)
     clip_start = time.monotonic() - t0
-    await page.wait_for_timeout(int(max(2000, (dur * 0.40) * 1000)))
-    await page.get_by_role("button", name="SN2", exact=True).click()
-    await page.wait_for_timeout(int(max(3000, (dur * 0.68) * 1000)))
+    await page.wait_for_timeout(int(max(2000, (dur * 0.35) * 1000)))
+    await page.get_by_role("button", name="SN28", exact=True).click()
+    await page.wait_for_timeout(int(max(3000, (dur * 0.72) * 1000)))
     return clip_start
 
 
@@ -281,24 +281,25 @@ async def main() -> None:
         },
         {
             "key": "s2a",
-            "badge": "1 / 3  ·  CLI EPOCH REPLAY (123 / 123 YUMA SINGLE-MECH)",
-            "subtitle": "SN2 (Yuma3 + Liquid Alpha): 0.0010% max div error  |  SN57 (Null Consensus): 0.0000% error",
+            "badge": "1 / 3  ·  CLI EPOCH REPLAY (132 / 132 YUMA — 100.0%)",
+            "subtitle": "SN2 (Yuma3 + LA): 0.0012% max div err  |  SN44 (Multi-Mech): 0.0015%  |  SN57 (Null): 0.0013%",
             "narration": (
                 "First, the replay command follows subtensor's run epoch Rust logic using pure Python and NumPy. "
-                "Subnet Two replays Yuma Three with Liquid Alpha within zero point zero zero one zero percent error, "
-                "and Subnet Fifty-Seven replays Null consensus with zero error."
+                "Subnet Two replays Yuma Three with Liquid Alpha within zero point zero zero one two percent error, "
+                "and Subnet Fifty-Seven replays Null consensus within zero point zero zero one three percent."
             ),
             "mode": "still",
             "card": term_png,
         },
         {
             "key": "s2b",
-            "badge": "FULL 143-SUBNET SWEEP  ·  TRANSPARENT DISCLOSURE",
-            "subtitle": "131 / 143 subnets within 0.01% max div error. All 12 residuals (max 0.3249%) shown openly.",
+            "badge": "FULL 143-SUBNET SWEEP  ·  138 / 143 WITHIN 0.01%",
+            "subtitle": "132/132 Yuma (123 single + 9 multi-mech) & 138/143 total <0.01%. Max residual 0.0916% (SN3).",
             "narration": (
                 "Across all one hundred forty-three non-root Finney subnets with zero RPC errors, "
-                "one hundred twenty-three of one hundred twenty-three Yuma single-mechanism subnets match within zero point zero one percent. "
-                "Every remaining residual is disclosed openly right here."
+                "one hundred percent of Yuma subnets — one hundred twenty-three single and nine multi-mechanism — "
+                "and one hundred thirty-eight of one hundred forty-three overall match within zero point zero one percent. "
+                "All five remaining Null residuals are disclosed openly right here."
             ),
             "mode": "browser",
             "action": act_s2b_replay_fails,
@@ -317,25 +318,25 @@ async def main() -> None:
         },
         {
             "key": "s4",
-            "badge": "3 / 3  ·  MULTI-EPOCH WHAT-IF & COPIER LAB",
-            "subtitle": "SN2 (6 epochs, drift 0.0010pp): bonds_penalty=0 & virtual 10% copier decay 0.6995x -> 0.6909x",
+            "badge": "3 / 3  ·  MULTI-EPOCH WHAT-IF & VOLATILE COPIER LAB",
+            "subtitle": "SN28 (8 epochs, turnover 0.4138, drift 0.0032pp): Copier ROI 1.0211x -> 0.6154x -> 0.5277x -> 0.3724x",
             "narration": (
-                "Third, what-if replays six consecutive real epochs with baseline drift always shown. "
-                "On Subnet Seventy-Four, enabling Yuma Three shifts the top validator by plus zero point five three percentage points. "
-                "On Subnet Two, drift is just zero point zero zero one zero percentage points, "
-                "and a ten percent virtual weight-copier decays from zero point six nine nine five X to zero point six nine zero nine X as lag grows."
+                "Third, what-if replays eight consecutive real epochs with warmup excluded and baseline drift always shown. "
+                "On high-turnover Subnet Twenty-Eight, with zero point zero zero three two percentage point drift, "
+                "a ten percent weight-copier drops from one point zero two X at lag zero "
+                "to zero point six two X at lag one — minus forty percent — and zero point three seven X at lag three."
             ),
             "mode": "browser",
             "action": act_s4_whatif,
         },
         {
             "key": "s5",
-            "badge": "OPEN SOURCE  ·  APACHE-2.0  ·  LINUX CI VERIFIED",
-            "subtitle": "pip install .   |   GitHub Actions pytest 6/6 PASS   |   github.com/dividendforensics/prooftensor-bittensor",
+            "badge": "PROOFTENSOR v0.4.0  ·  APACHE-2.0  ·  27/27 TESTS GREEN",
+            "subtitle": "pip install .   |   Windows + Linux CI 27/27 PASS   |   github.com/dividendforensics/prooftensor-bittensor",
             "narration": (
                 "Install with pip install dot, run replay, lint, and what-if anywhere, "
                 "or drop the GitHub Actions workflow into your subnet repo. "
-                "ProofTensor is Apache Two Point Zero and live now."
+                "Twenty-seven tests pass across Windows and Linux. ProofTensor is Apache Two Point Zero and live now."
             ),
             "mode": "browser",
             "action": act_s5_cli,

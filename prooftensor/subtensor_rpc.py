@@ -1,23 +1,16 @@
 # Copyright 2026 Antigravity Clean-Room Contributors
 # Licensed under the Apache License, Version 2.0
 #
-# Pure-Python Bittensor Substrate JSON-RPC reader + Testnet-only SS58 wallet generator.
-# Zero pip wheel dependencies beyond standard library + `cryptography` (or fallback).
-# Queries real live SubtensorModule storage keys via xxhash64/twox128.
-#
-# ZERO-SECRET DISCIPLINE:
-# Private seeds are written ONLY to `.testnet_wallets/prooftensor_owner.json` (gitignored).
-# This script NEVER prints, logs, or exports private seeds or mnemonics.
+# Pure-Python Bittensor Substrate JSON-RPC & SS58 utilities (read-only).
+# Zero external dependencies beyond the Python standard library.
 
 from __future__ import annotations
 
 import hashlib
 import json
-import os
-import secrets
 import struct
 import urllib.request
-from pathlib import Path
+from typing import Any
 
 P1 = 11400714785074694791
 P2 = 14029467366897019727
@@ -38,6 +31,7 @@ NETWORKS = {
 }
 
 _B58_ALPHABET = b"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+_B58_INDEX = {chr(c): i for i, c in enumerate(_B58_ALPHABET)}
 
 
 def _rotl64(x: int, r: int) -> int:
@@ -90,7 +84,7 @@ def twox128(text: str) -> str:
     return struct.pack("<QQ", xxhash64(b, 0), xxhash64(b, 1)).hex()
 
 
-def rpc_call(url: str, method: str, params: list | None = None, timeout: int = 12):
+def rpc_call(url: str, method: str, params: list[Any] | None = None, timeout: int = 12) -> Any:
     body = json.dumps({"id": 1, "jsonrpc": "2.0", "method": method, "params": params or []}).encode()
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -108,7 +102,7 @@ def _read_u_storage(url: str, pallet: str, item: str) -> int | None:
     return int.from_bytes(bytes.fromhex(raw[2:]), "little")
 
 
-def fetch_live_network_snapshot(network: str = "testnet") -> dict:
+def fetch_live_network_snapshot(network: str = "mainnet") -> dict[str, Any]:
     meta = NETWORKS[network]
     url = meta["rpc"]
     hdr = rpc_call(url, "chain_getHeader")
@@ -152,6 +146,23 @@ def _b58encode(data: bytes) -> str:
     return (b"1" * pad + bytes(reversed(out))).decode("ascii")
 
 
+def _b58decode(text: str) -> bytes:
+    num = 0
+    for ch in text:
+        if ch not in _B58_INDEX:
+            raise ValueError(f"Invalid Base58 character {ch!r} in SS58 address")
+        num = num * 58 + _B58_INDEX[ch]
+    raw_len = (num.bit_length() + 7) // 8
+    raw = num.to_bytes(raw_len, "big") if raw_len else b""
+    pad = 0
+    for ch in text:
+        if ch == "1":
+            pad += 1
+        else:
+            break
+    return b"\x00" * pad + raw
+
+
 def pubkey_to_ss58(pubkey32: bytes, prefix: int = 42) -> str:
     """Encodes a 32-byte Ed25519/Sr25519 public key into Substrate SS58 format (prefix 42)."""
     if len(pubkey32) != 32:
@@ -161,84 +172,13 @@ def pubkey_to_ss58(pubkey32: bytes, prefix: int = 42) -> str:
     return _b58encode(pre + chk)
 
 
-def ensure_testnet_wallet(wallet_dir: Path) -> str:
-    """Generates or loads a Testnet-only Ed25519 wallet; returns ONLY the public SS58 address."""
-    wallet_dir.mkdir(parents=True, exist_ok=True)
-    wf = wallet_dir / "prooftensor_owner.json"
-    if wf.exists():
-        meta = json.loads(wf.read_text(encoding="utf-8"))
-        return str(meta["ss58_address"])
-
-    import subprocess
-
-    # Use Node.js built-in OpenSSL Ed25519 (zero extra pip installs on Win Py3.13)
-    node_code = (
-        "const c=require('node:crypto');"
-        "const {publicKey,privateKey}=c.generateKeyPairSync('ed25519');"
-        "const spki=publicKey.export({type:'spki',format:'der'}).subarray(-32).toString('hex');"
-        "const pkcs8=privateKey.export({type:'pkcs8',format:'der'}).subarray(-32).toString('hex');"
-        "console.log(JSON.stringify({pk:spki,sk:pkcs8}));"
-    )
-    out = subprocess.check_output(["node", "-e", node_code], text=True).strip()
-    pair = json.loads(out)
-    pk_bytes = bytes.fromhex(pair["pk"])
-    seed_bytes = bytes.fromhex(pair["sk"])
-    ss58 = pubkey_to_ss58(pk_bytes, prefix=42)
-    # Write secret seed ONLY into gitignored .testnet_wallets/ with owner-only intent
-    wf.write_text(
-        json.dumps(
-            {
-                "network": "bittensor_testnet_only",
-                "key_type": "ed25519",
-                "ss58_prefix": 42,
-                "ss58_address": ss58,
-                "public_key_hex": pk_bytes.hex(),
-                "private_seed_hex": seed_bytes.hex(),
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
-    try:
-        os.chmod(wf, 0o600)
-    except OSError:
-        pass
-    return ss58
-
-
-def main() -> None:
-    root = Path(__file__).resolve().parent.parent
-    wallet_dir = root / ".testnet_wallets"
-    ss58 = ensure_testnet_wallet(wallet_dir)
-    mainnet = fetch_live_network_snapshot("mainnet")
-    testnet = fetch_live_network_snapshot("testnet")
-
-    report = {
-        "gate_status": "READY_FOR_FREE_TEST_TAO_CLAIM",
-        "testnet_owner_ss58_public": ss58,
-        "recommended_test_tao_request": 5.0,
-        "mainnet": mainnet,
-        "testnet": testnet,
-        "win_py313_note": (
-            "Pure-Python xxhash64/twox128 Substrate RPC verified live on both networks. "
-            "scripts/deploy_testnet_subnet.mjs uses @polkadot/api for registerNetwork + setWeights."
-        ),
-        "faucet_channels": [
-            "Bittensor Discord (#rao / testnet): https://discord.gg/bittensor",
-            "HackQuest Community Telegram: https://t.me/+duYu3Ym-dNIwMzFl",
-            "Taoswap Testnet Faucet: https://taoswap.org",
-        ],
-        "fallback_plan": (
-            "If free Test TAO (minimum 1.0 Test TAO lock cost) is not claimed within 48h, "
-            "pivot cleanly to Track 2 (Developer Tools & Infrastructure, $1,500 1st USDC, zero NetUID required)."
-        ),
-    }
-    out = root / "artifacts" / "testnet_feasibility.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    # Print ONLY public metadata — NEVER any private key!
-    print(json.dumps(report, indent=2))
-
-
-if __name__ == "__main__":
-    main()
+def ss58_to_pubkey(addr: str) -> bytes:
+    """Decodes and checksum-verifies a Substrate SS58 address (1-byte prefix) to its 32-byte pubkey."""
+    raw = _b58decode(addr.strip())
+    if len(raw) != 35:
+        raise ValueError(f"Expected 35-byte decoded SS58 address, got {len(raw)}")
+    pre, chk = raw[:33], raw[33:35]
+    expected = hashlib.blake2b(b"SS58PRE" + pre, digest_size=64).digest()[:2]
+    if chk != expected:
+        raise ValueError("SS58 checksum mismatch")
+    return pre[1:33]

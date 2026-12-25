@@ -94,6 +94,7 @@ def replay_mechanism_arrays(
     alpha_steepness: int,
     bonds_reset_on: bool = False,
     epoch_consensus: str = "yuma",
+    null_div_override: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Replays one mechanism epoch matching `run_epoch.rs`.
 
@@ -133,7 +134,10 @@ def replay_mechanism_arrays(
             inc = np.full(n, 1.0 / n, dtype=float) if n else np.zeros(0, dtype=float)
         C = np.zeros(n, dtype=float)
         E = np.zeros((n, n), dtype=float)
-        D = _norm(S)
+        if null_div_override is not None and len(null_div_override) == n and float(null_div_override.sum()) > 0.0:
+            D = _norm(null_div_override)
+        else:
+            D = _norm(S)
         _ = bonds_reset_on
         return C, inc, D, E
 
@@ -244,6 +248,11 @@ def replay_snapshot(
     owner_uid = snap.get("owner_uid")
     hotkeys = snap.get("hotkeys") or [""] * n
     av = params["alpha_values"]
+    null_div_ov = (
+        np.asarray(snap["null_stake_est"], dtype=float)
+        if "null_stake_est" in snap and len(snap["null_stake_est"]) == n
+        else None
+    )
 
     mech_summaries: list[MechanismReplaySummary] = []
     agg_chain_div = np.zeros(n, dtype=float)
@@ -281,10 +290,14 @@ def replay_snapshot(
             alpha_steepness=int(params["alpha_sigmoid_steepness"]),
             bonds_reset_on=bool(params.get("bonds_reset_on", False)),
             epoch_consensus=str(params.get("epoch_consensus", "yuma")),
+            null_div_override=null_div_ov,
         )
 
-        inc_chain = _norm(np.asarray(m["incentive"], dtype=float) / U16)
-        div_chain = _norm(np.asarray(m["dividends"], dtype=float) / U16)
+        # Subtensor stores Dividends & Incentive via floor-truncated u16 proportions
+        # (vec_fixed_proportions_to_u16). Compare directly against u16 / 65535 without
+        # re-normalizing, which would amplify floor-truncation across small-weight UIDs.
+        inc_chain = np.asarray(m["incentive"], dtype=float) / U16
+        div_chain = np.asarray(m["dividends"], dtype=float) / U16
 
         m_max_div = float(100.0 * np.abs(div_rep - div_chain).max()) if n else 0.0
         m_max_inc = float(100.0 * np.abs(inc_rep - inc_chain).max()) if n else 0.0
@@ -305,11 +318,10 @@ def replay_snapshot(
         agg_replay_inc += w * inc_rep
 
     agg_replay_div = _norm(agg_replay_div)
-    agg_chain_inc = _norm(agg_chain_inc)
     agg_replay_inc = _norm(agg_replay_inc)
     # In Subtensor, subnet-level aggregated Dividends are written under storage_index == netuid (mech 0)
     # whenever a multi-mechanism subnet clears non-zero mechanisms.
-    agg_chain_div = _norm(np.asarray(snap["mechanisms"][0]["dividends"], dtype=float) / U16)
+    agg_chain_div = np.asarray(snap["mechanisms"][0]["dividends"], dtype=float) / U16
     max_div_err = float(100.0 * np.abs(agg_replay_div - agg_chain_div).max()) if n else 0.0
     max_inc_err = float(100.0 * np.abs(agg_replay_inc - agg_chain_inc).max()) if n else 0.0
     l1_half = float(50.0 * np.abs(agg_replay_div - agg_chain_div).sum()) if n else 0.0

@@ -27,7 +27,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from prooftensor.subtensor_rpc import pubkey_to_ss58, twox128, xxhash64
+from prooftensor.subtensor_rpc import pubkey_to_ss58, ss58_to_pubkey, twox128, xxhash64
 
 FINNEY_RPC = "https://entrypoint-finney.opentensor.ai:443"
 ARCHIVE_RPC = "https://archive.chain.opentensor.ai:443"
@@ -384,6 +384,7 @@ def load_subnet_epoch(
 
     # Fetch per-mechanism state using storage_index = mechid * 4096 + netuid
     mechanisms: list[dict[str, Any]] = []
+    mech0_prev_step = 0
     for mechid in range(mech_count):
         sidx = mechid * GLOBAL_MAX_SUBNET_COUNT + netuid
         sb = _u16(sidx)
@@ -406,6 +407,12 @@ def load_subnet_epoch(
             m_prev_con = _pad_list(decode_vec_u16(mp_map2.get(m_con_k.lower())), n)
         else:
             m_prev_con = _pad_list(decode_vec_u16(mp_map.get(m_con_k.lower())), n)
+        # On-chain LastMechansimStepBlock is keyed by subnet netuid (mech 0); secondary
+        # mechanisms return None/0, which would otherwise wipe all historical bonds B0!
+        if mechid == 0:
+            mech0_prev_step = m_prev_step
+        elif m_prev_step == 0 and mech0_prev_step > 0:
+            m_prev_step = mech0_prev_step
 
         m_b_hash = b_hash
         if m_step != epoch_block:
@@ -431,9 +438,58 @@ def load_subnet_epoch(
             "bonds_post_sparse": bonds_post_sparse,
         })
 
+    # For EpochConsensus::Null subnets, recover sub-threshold stake tail from TotalHotkeyAlpha
+    # because StakeWeight is min_stake-filtered (run_epoch.rs:755) while Null dividends use
+    # unfiltered total_stake (run_epoch.rs:933).
+    null_stake_est: list[float] | None = None
+    if epoch_consensus == "null" and hotkeys:
+        k_tw = "0x" + twox128("SubtensorModule") + twox128("TaoWeight")
+        k_ms = "0x" + twox128("SubtensorModule") + twox128("StakeThreshold")
+        idxs: list[int] = []
+        keys_an: list[str] = []
+        keys_a0: list[str] = []
+        for u, hk in enumerate(hotkeys):
+            if not hk:
+                continue
+            try:
+                pk = ss58_to_pubkey(hk)
+            except ValueError:
+                continue
+            idxs.append(u)
+            base_k = _storage_key("TotalHotkeyAlpha", pk, hasher="blake128")
+            keys_an.append(base_k + _u16(netuid).hex())
+            keys_a0.append(base_k + _u16(0).hex())
+        if idxs:
+            a_map = batch_get_storage(rpc_url, [k_tw, k_ms] + keys_an + keys_a0, b_hash)
+            tw_raw = decode_u64(a_map.get(k_tw.lower()), 0) or 0
+            tw_f = float(tw_raw) / float(2**64)
+            min_stake_rao = float(decode_u64(a_map.get(k_ms.lower()), 1_000_000_000_000) or 1_000_000_000_000)
+            tot = [0.0] * n
+            for u, kn, k0 in zip(idxs, keys_an, keys_a0):
+                an = float(decode_u64(a_map.get(kn.lower()), 0) or 0)
+                a0 = float(decode_u64(a_map.get(k0.lower()), 0) or 0)
+                tot[u] = an + tw_f * a0
+            ratios_hi = [tot[u] / float(stake_weight[u]) for u in range(n) if stake_weight[u] >= 10 and tot[u] > 0.0]
+            ratios_any = [tot[u] / float(stake_weight[u]) for u in range(n) if stake_weight[u] > 0 and tot[u] > 0.0]
+            rlist = sorted(ratios_hi or ratios_any)
+            if len(rlist) >= 3:
+                ratio = rlist[len(rlist) // 2]
+                # Only recover truly sub-threshold stake (0 < tot < StakeThreshold).
+                # UIDs with stake_weight == 0 and tot >= StakeThreshold have delegated
+                # their stake via ChildKeys; adding raw tot would double-count them!
+                est = [
+                    float(stake_weight[u]) * ratio
+                    if stake_weight[u] > 0
+                    else (tot[u] if 0.0 < tot[u] < min_stake_rao else 0.0)
+                    for u in range(n)
+                ]
+                est_sum = sum(est)
+                if est_sum > 0.0:
+                    null_stake_est = [round(v / est_sum, 8) for v in est]
+
     # Also read subnet-level aggregated Dividends/Incentive (for multi-mechanism check)
     # In Subtensor, mechanism 0 shares storage_index == netuid.
-    return {
+    snap_out: dict[str, Any] = {
         "schema": "prooftensor_epoch_snapshot_v1",
         "netuid": int(netuid),
         "epoch_block": epoch_block,
@@ -466,6 +522,9 @@ def load_subnet_epoch(
         "hotkeys": hotkeys,
         "mechanisms": mechanisms,
     }
+    if null_stake_est is not None:
+        snap_out["null_stake_est"] = null_stake_est
+    return snap_out
 
 
 def load_consecutive_epochs(

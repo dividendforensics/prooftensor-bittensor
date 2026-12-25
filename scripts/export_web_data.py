@@ -96,7 +96,9 @@ export interface WhatIfCase {{
       copier_stake_pct: number;
       copier_avg_div_share_pct: number;
       roi_per_stake: number;
+      warmup_epochs_excluded?: number;
     }}>;
+    warmup_epochs_excluded?: number;
     assumption: string;
   }};
 }}
@@ -115,6 +117,10 @@ export const SWEEP_META = {json.dumps({
     "yuma_single_mech_total": sweep.get("yuma_single_mech_total", sweep["single_mech_total"]),
     "yuma_single_mech_within_001_pct": sweep.get("yuma_single_mech_within_001_pct", sweep["single_mech_within_001_pct"]),
     "yuma_single_mech_pass_rate_pct": sweep.get("yuma_single_mech_pass_rate_pct", sweep["single_mech_pass_rate_pct"]),
+    "yuma_all_total": sweep.get("yuma_all_total", sweep["single_mech_total"]),
+    "yuma_all_within_001_pct": sweep.get("yuma_all_within_001_pct", sweep["single_mech_within_001_pct"]),
+    "yuma_multi_mech_total": sweep.get("yuma_multi_mech_total", 0),
+    "yuma_multi_mech_within_001_pct": sweep.get("yuma_multi_mech_within_001_pct", 0),
     "null_consensus_total": sweep.get("null_consensus_total", 0),
     "null_consensus_within_001_pct": sweep.get("null_consensus_within_001_pct", 0),
     "multi_mech_total": sweep["multi_mech_total"],

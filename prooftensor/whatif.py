@@ -3,10 +3,16 @@
 #
 # Multi-epoch counterfactual simulator (`prooftensor whatif`).
 # Replays consecutive real mainnet epochs with user-specified parameter overrides,
-# always reporting:
-#   1. Zero-override multi-epoch baseline drift vs actual on-chain dividends.
+# supporting Classic Yuma, Yuma3, Liquid Alpha, EpochConsensus::Null, and
+# multi-mechanism subnets.
+#
+# Always reports:
+#   1. Zero-override multi-epoch baseline drift vs actual on-chain u16 dividends.
 #   2. Per-validator dividend delta (percentage points) under counterfactual settings.
-#   3. Optional virtual weight-copier ROI across delay lags (0, 1, 2, 3 epochs).
+#   3. Optional virtual weight-copier ROI across delay lags (0, 1, 2, 3 epochs),
+#      excluding warmup epochs so cold-start zeros never distort ROI.
+#      - lag == 0: same-epoch plaintext copying of honest consensus C_honest(t).
+#      - lag >= 1: delayed copying of consensus C(t - lag).
 #   4. Explicit fixed-behavior assumption disclosure.
 
 from __future__ import annotations
@@ -22,7 +28,6 @@ FIXED_BEHAVIOR_ASSUMPTION = (
     "does not predict strategic re-optimization after a parameter change."
 )
 
-# Canonical override aliases accepted by CLI `--set key=value`
 OVERRIDE_ALIASES = {
     "yuma3_enabled": "yuma3_on",
     "yuma3": "yuma3_on",
@@ -37,6 +42,15 @@ OVERRIDE_ALIASES = {
     "alpha_high": "alpha_high",
     "alpha_steepness": "alpha_sigmoid_steepness",
     "alpha_sigmoid_steepness": "alpha_sigmoid_steepness",
+}
+
+_INT_BOUNDS = {
+    "kappa": (0, 65535),
+    "bonds_penalty": (0, 65535),
+    "alpha_low": (0, 65535),
+    "alpha_high": (0, 65535),
+    "bonds_moving_average": (0, 1_000_000),
+    "alpha_sigmoid_steepness": (-32768, 32767),
 }
 
 
@@ -60,7 +74,14 @@ def parse_override_pairs(pairs: list[str]) -> dict[str, Any]:
             else:
                 raise ValueError(f"Boolean value expected for '{key}', got '{v}'.")
         else:
-            out[canon] = int(v.strip())
+            try:
+                iv = int(v.strip())
+            except ValueError as exc:
+                raise ValueError(f"Integer value expected for '{key}', got '{v}'.") from exc
+            lo, hi = _INT_BOUNDS[canon]
+            if not (lo <= iv <= hi):
+                raise ValueError(f"Override '{key}'={iv} out of allowed range [{lo}, {hi}].")
+            out[canon] = iv
     return out
 
 
@@ -82,17 +103,17 @@ def _chain_epochs(
     epochs: list[dict[str, Any]],
     overrides: dict[str, Any] | None,
     *,
-    mechid: int = 0,
     copier_stake_frac: float = 0.0,
     copier_lag: int = 0,
+    warmup_epochs: int = 0,
 ) -> tuple[np.ndarray, np.ndarray, float | None, float]:
-    """Chains consecutive real epochs forward carrying simulated B0 and prev_consensus.
+    """Chains consecutive real epochs forward across ALL mechanisms carrying B0 & prev_consensus.
 
-    Returns `(avg_div_share, final_div_share, final_copier_avg_share, miner_turnover_mean)`.
+    Returns `(avg_div_share, final_div_share, copier_post_warmup_avg_share, miner_turnover_mean)`.
     """
-    # Use hotkey-indexed tracking across epochs to handle UID changes cleanly
     all_hotkeys: list[str] = []
     hk_to_idx: dict[str, int] = {}
+    max_mechs = max(len(ep.get("mechanisms") or []) for ep in epochs)
     for ep in epochs:
         for u, hk in enumerate(ep.get("hotkeys") or []):
             key = hk or f"uid:{u}"
@@ -107,121 +128,175 @@ def _chain_epochs(
 
     M = len(all_hotkeys)
     div_accum = np.zeros(M, dtype=float)
+    copier_accum = 0.0
+    copier_cnt = 0
     last_div = np.zeros(M, dtype=float)
-    prev_B0_hk = np.zeros((M, M), dtype=float)
-    prev_con_hk = np.zeros(M, dtype=float)
-    con_history: list[np.ndarray] = []
+
+    prev_B0_hk = [np.zeros((M, M), dtype=float) for _ in range(max_mechs)]
+    prev_con_hk = [np.zeros(M, dtype=float) for _ in range(max_mechs)]
+    con_history: list[list[np.ndarray]] = []
     inc_history: list[np.ndarray] = []
 
     for t, ep in enumerate(epochs):
         n = int(ep["n"])
-        m = ep["mechanisms"][min(mechid, len(ep["mechanisms"]) - 1)]
+        mechs = ep["mechanisms"]
         p = _apply_overrides(ep["params"], overrides or {})
         av = p["alpha_values"]
+        ec = str(p.get("epoch_consensus", "yuma"))
 
         hks = [hk or f"uid:{u}" for u, hk in enumerate(ep.get("hotkeys") or [f"uid:{u}" for u in range(n)])]
         local_idx = [hk_to_idx[h] for h in hks]
 
-        W_local = _sparse_to_dense(m["weights_sparse"], n, scale=1.0)
         S_local = np.asarray(ep["stake_weight"], dtype=float) / U16
         active_local = np.asarray(ep["active"], dtype=float)
         permit_local = np.asarray(ep["validator_permit_pre"], dtype=float)
-        lu_local = np.asarray(m["last_update"], dtype=float)
         reg_local = np.asarray(ep["block_at_registration"], dtype=float)
-
-        if t == 0:
-            B0_local = _sparse_to_dense(m["bonds_pre_sparse"], n, scale=U16)
-            prev_con_local = np.asarray(m["prev_consensus"], dtype=float) / U16
-            # Seed global history with chain state from epoch 0
-            for i_l, i_g in enumerate(local_idx):
-                prev_con_hk[i_g] = prev_con_local[i_l]
-                for j_l, j_g in enumerate(local_idx):
-                    prev_B0_hk[i_g, j_g] = B0_local[i_l, j_l]
-        else:
-            B0_local = np.zeros((n, n), dtype=float)
-            prev_con_local = np.zeros(n, dtype=float)
-            for i_l, i_g in enumerate(local_idx):
-                prev_con_local[i_l] = prev_con_hk[i_g]
-                for j_l, j_g in enumerate(local_idx):
-                    B0_local[i_l, j_l] = prev_B0_hk[i_g, j_g]
-
-        if add_copier:
-            # Append virtual copier validator with copier_stake_frac of active stake
-            n_aug = n + 1
-            W_aug = np.zeros((n_aug, n_aug), dtype=float)
-            W_aug[:n, :n] = W_local
-            B0_aug = np.zeros((n_aug, n_aug), dtype=float)
-            B0_aug[:n, :n] = B0_local
-            for j_l, j_g in enumerate(local_idx):
-                B0_aug[n, j_l] = prev_B0_hk[copier_idx, j_g]
-            # Copy delayed consensus vector from `lag` epochs earlier
-            if con_history:
-                src_idx = max(0, len(con_history) - 1 - copier_lag)
-                src_con = con_history[src_idx]
-                for j_l, j_g in enumerate(local_idx):
-                    W_aug[n, j_l] = src_con[j_g]
-            active_stake = float((S_local * active_local * permit_local).sum())
-            copier_s = active_stake * (copier_stake_frac / max(1e-9, 1.0 - copier_stake_frac))
-            S_aug = np.concatenate([S_local, [copier_s]])
-            active_aug = np.concatenate([active_local, [1.0]])
-            permit_aug = np.concatenate([permit_local, [1.0]])
-            lu_aug = np.concatenate([lu_local, [float(ep["epoch_block"])]])
-            reg_aug = np.concatenate([reg_local, [0.0]])
-            prev_con_aug = np.concatenate([prev_con_local, [0.0]])
-            ext_idx = local_idx + [copier_idx]
-        else:
-            W_aug, B0_aug, S_aug = W_local, B0_local, S_local
-            active_aug, permit_aug, lu_aug, reg_aug = active_local, permit_local, lu_local, reg_local
-            prev_con_aug = prev_con_local
-            ext_idx = local_idx
-
-        C_out, inc_out, div_out, E_out = replay_mechanism_arrays(
-            W_raw=W_aug,
-            B0_raw=B0_aug,
-            S=S_aug,
-            active=active_aug,
-            permit_pre=permit_aug,
-            last_update=lu_aug,
-            block_at_reg=reg_aug,
-            prev_consensus=prev_con_aug,
-            prev_step_block=int(m["prev_step_block"]),
-            owner_uid=ep.get("owner_uid"),
-            yuma3_on=bool(p["yuma3_on"]),
-            liquid_alpha_on=bool(p["liquid_alpha_on"]),
-            kappa_u16=int(p["kappa"]),
-            bonds_ma=int(p["bonds_moving_average"]),
-            bonds_penalty_u16=int(p["bonds_penalty"]),
-            alpha_low_u16=int(av[0]),
-            alpha_high_u16=int(av[1]),
-            alpha_steepness=int(p["alpha_sigmoid_steepness"]),
-            bonds_reset_on=bool(p.get("bonds_reset_on", False)),
+        null_ov_local = (
+            np.asarray(ep["null_stake_est"], dtype=float)
+            if "null_stake_est" in ep and len(ep["null_stake_est"]) == n
+            else None
         )
 
-        # Persist state into global hotkey maps
-        inc_g = np.zeros(M, dtype=float)
-        con_g = np.zeros(M, dtype=float)
-        step_div = np.zeros(M, dtype=float)
-        for i_l, i_g in enumerate(ext_idx):
-            prev_con_hk[i_g] = C_out[i_l]
-            con_g[i_g] = C_out[i_l]
-            inc_g[i_g] = inc_out[i_l]
-            step_div[i_g] = div_out[i_l]
-            for j_l, j_g in enumerate(ext_idx):
-                prev_B0_hk[i_g, j_g] = E_out[i_l, j_l]
+        split_raw = np.asarray(ep.get("mechanism_emission_split", [U16] * len(mechs)), dtype=float)
+        split_w = _norm(split_raw) if float(split_raw.sum()) > 0 else np.full(len(mechs), 1.0 / max(1, len(mechs)))
 
-        con_history.append(con_g)
-        inc_history.append(inc_g)
+        step_div = np.zeros(M, dtype=float)
+        step_inc = np.zeros(M, dtype=float)
+        ep_cons: list[np.ndarray] = []
+
+        for midx, m in enumerate(mechs):
+            W_local = _sparse_to_dense(m["weights_sparse"], n, scale=1.0)
+            lu_local = np.asarray(m["last_update"], dtype=float)
+            if t == 0:
+                B0_local = _sparse_to_dense(m["bonds_pre_sparse"], n, scale=U16)
+                prev_con_local = np.asarray(m["prev_consensus"], dtype=float) / U16
+                for i_l, i_g in enumerate(local_idx):
+                    prev_con_hk[midx][i_g] = prev_con_local[i_l]
+                    for j_l, j_g in enumerate(local_idx):
+                        prev_B0_hk[midx][i_g, j_g] = B0_local[i_l, j_l]
+            else:
+                B0_local = np.zeros((n, n), dtype=float)
+                prev_con_local = np.zeros(n, dtype=float)
+                for i_l, i_g in enumerate(local_idx):
+                    prev_con_local[i_l] = prev_con_hk[midx][i_g]
+                    for j_l, j_g in enumerate(local_idx):
+                        B0_local[i_l, j_l] = prev_B0_hk[midx][i_g, j_g]
+
+            # Honest consensus for true same-epoch copying (lag == 0)
+            c_honest_local: np.ndarray | None = None
+            if add_copier and copier_lag == 0:
+                c_honest_local, _, _, _ = replay_mechanism_arrays(
+                    W_raw=W_local,
+                    B0_raw=B0_local,
+                    S=S_local,
+                    active=active_local,
+                    permit_pre=permit_local,
+                    last_update=lu_local,
+                    block_at_reg=reg_local,
+                    prev_consensus=prev_con_local,
+                    prev_step_block=int(m["prev_step_block"]),
+                    owner_uid=ep.get("owner_uid"),
+                    yuma3_on=bool(p["yuma3_on"]),
+                    liquid_alpha_on=bool(p["liquid_alpha_on"]),
+                    kappa_u16=int(p["kappa"]),
+                    bonds_ma=int(p["bonds_moving_average"]),
+                    bonds_penalty_u16=int(p["bonds_penalty"]),
+                    alpha_low_u16=int(av[0]),
+                    alpha_high_u16=int(av[1]),
+                    alpha_steepness=int(p["alpha_sigmoid_steepness"]),
+                    bonds_reset_on=bool(p.get("bonds_reset_on", False)),
+                    epoch_consensus=ec,
+                    null_div_override=null_ov_local,
+                )
+
+            if add_copier:
+                n_aug = n + 1
+                W_aug = np.zeros((n_aug, n_aug), dtype=float)
+                W_aug[:n, :n] = W_local
+                B0_aug = np.zeros((n_aug, n_aug), dtype=float)
+                B0_aug[:n, :n] = B0_local
+                for j_l, j_g in enumerate(local_idx):
+                    B0_aug[n, j_l] = prev_B0_hk[midx][copier_idx, j_g]
+                if copier_lag == 0 and c_honest_local is not None:
+                    W_aug[n, :n] = c_honest_local
+                elif copier_lag >= 1 and len(con_history) >= copier_lag:
+                    src_con = con_history[t - copier_lag][midx]
+                    for j_l, j_g in enumerate(local_idx):
+                        W_aug[n, j_l] = src_con[j_g]
+                active_stake = float((S_local * active_local * permit_local).sum())
+                copier_s = active_stake * (copier_stake_frac / max(1e-9, 1.0 - copier_stake_frac))
+                S_aug = np.concatenate([S_local, [copier_s]])
+                active_aug = np.concatenate([active_local, [1.0]])
+                permit_aug = np.concatenate([permit_local, [1.0]])
+                lu_aug = np.concatenate([lu_local, [float(ep["epoch_block"])]])
+                reg_aug = np.concatenate([reg_local, [0.0]])
+                prev_con_aug = np.concatenate([prev_con_local, [0.0]])
+                null_ov_aug = (
+                    np.concatenate([null_ov_local, [copier_stake_frac]])
+                    if null_ov_local is not None
+                    else None
+                )
+                ext_idx = local_idx + [copier_idx]
+            else:
+                W_aug, B0_aug, S_aug = W_local, B0_local, S_local
+                active_aug, permit_aug, lu_aug, reg_aug = active_local, permit_local, lu_local, reg_local
+                prev_con_aug = prev_con_local
+                null_ov_aug = null_ov_local
+                ext_idx = local_idx
+
+            C_out, inc_out, div_out, E_out = replay_mechanism_arrays(
+                W_raw=W_aug,
+                B0_raw=B0_aug,
+                S=S_aug,
+                active=active_aug,
+                permit_pre=permit_aug,
+                last_update=lu_aug,
+                block_at_reg=reg_aug,
+                prev_consensus=prev_con_aug,
+                prev_step_block=int(m["prev_step_block"]),
+                owner_uid=ep.get("owner_uid"),
+                yuma3_on=bool(p["yuma3_on"]),
+                liquid_alpha_on=bool(p["liquid_alpha_on"]),
+                kappa_u16=int(p["kappa"]),
+                bonds_ma=int(p["bonds_moving_average"]),
+                bonds_penalty_u16=int(p["bonds_penalty"]),
+                alpha_low_u16=int(av[0]),
+                alpha_high_u16=int(av[1]),
+                alpha_steepness=int(p["alpha_sigmoid_steepness"]),
+                bonds_reset_on=bool(p.get("bonds_reset_on", False)),
+                epoch_consensus=ec,
+                null_div_override=null_ov_aug,
+            )
+
+            con_g = np.zeros(M, dtype=float)
+            mw = float(split_w[midx])
+            for i_l, i_g in enumerate(ext_idx):
+                prev_con_hk[midx][i_g] = C_out[i_l]
+                con_g[i_g] = C_out[i_l]
+                step_inc[i_g] += mw * inc_out[i_l]
+                step_div[i_g] += mw * div_out[i_l]
+                for j_l, j_g in enumerate(ext_idx):
+                    prev_B0_hk[midx][i_g, j_g] = E_out[i_l, j_l]
+            ep_cons.append(con_g)
+
+        step_div = _norm(step_div)
+        step_inc = _norm(step_inc)
+        con_history.append(ep_cons)
+        inc_history.append(step_inc)
         div_accum += step_div
         last_div = step_div
 
-    # Measure mean miner incentive L1/2 turnover between consecutive epochs
+        if add_copier and t >= warmup_epochs:
+            copier_accum += float(step_div[copier_idx])
+            copier_cnt += 1
+
     turnovers = [
         float(0.5 * np.abs(inc_history[i] - inc_history[i - 1]).sum())
         for i in range(1, len(inc_history))
     ]
     mean_turnover = float(np.mean(turnovers)) if turnovers else 0.0
     avg_div = div_accum / max(1, len(epochs))
-    copier_avg = float(avg_div[copier_idx]) if add_copier else None
+    copier_avg = (copier_accum / copier_cnt) if (add_copier and copier_cnt > 0) else None
     return avg_div, last_div, copier_avg, mean_turnover
 
 
@@ -237,6 +312,8 @@ def run_whatif(
     """Executes baseline drift check, counterfactual override replay, and optional copier sweep."""
     if not epochs:
         raise ValueError("epochs must contain at least one epoch snapshot.")
+    if add_copier and not (0.0 < copier_stake_frac < 1.0):
+        raise ValueError(f"copier_stake_frac must be in (0, 1), got {copier_stake_frac}.")
 
     overrides = overrides or {}
     netuid = int(epochs[0]["netuid"])
@@ -244,9 +321,8 @@ def run_whatif(
     last_ep = epochs[-1]
     last_n = int(last_ep["n"])
     last_m = last_ep["mechanisms"][0]
-    chain_last_div = _norm(np.asarray(last_m["dividends"], dtype=float) / U16)
+    chain_last_div = np.asarray(last_m["dividends"], dtype=float) / U16
 
-    # Global hotkey ordering matching _chain_epochs
     all_hotkeys: list[str] = []
     hk_to_idx: dict[str, int] = {}
     for ep in epochs:
@@ -259,7 +335,6 @@ def run_whatif(
     base_avg, base_last, _, mean_turnover = _chain_epochs(epochs, None)
     cf_avg, cf_last, _, _ = _chain_epochs(epochs, overrides)
 
-    # Multi-epoch zero-override baseline drift vs actual chain dividends at final epoch
     chain_last_g = np.zeros(len(all_hotkeys), dtype=float)
     last_hks = last_ep.get("hotkeys") or [f"uid:{u}" for u in range(last_n)]
     for u in range(last_n):
@@ -269,7 +344,6 @@ def run_whatif(
     drift_max_pp = float(100.0 * np.abs(base_last - chain_last_g).max())
     drift_l1_half = float(50.0 * np.abs(base_last - chain_last_g).sum())
 
-    # Top validator dividend deltas (average across replayed epochs)
     deltas = []
     for i, hk in enumerate(all_hotkeys):
         b_pct = float(100.0 * base_avg[i])
@@ -283,14 +357,19 @@ def run_whatif(
             })
     deltas.sort(key=lambda d: (-abs(d["delta_pp"]), -d["baseline_div_pct"]))
 
+    max_lag = max(copier_lags) if copier_lags else 0
+    warmup_ep = max_lag if len(epochs) > max_lag else 0
+
     copier_results: list[dict[str, Any]] = []
     if add_copier:
         for lag in copier_lags:
+            eff_warmup = warmup_ep if len(epochs) > max_lag else min(lag, max(0, len(epochs) - 1))
             _, _, c_avg, _ = _chain_epochs(
                 epochs,
                 overrides,
                 copier_stake_frac=copier_stake_frac,
                 copier_lag=lag,
+                warmup_epochs=eff_warmup,
             )
             share_pct = 100.0 * (c_avg or 0.0)
             copier_results.append({
@@ -298,6 +377,7 @@ def run_whatif(
                 "copier_stake_pct": round(100.0 * copier_stake_frac, 2),
                 "copier_avg_div_share_pct": round(share_pct, 4),
                 "roi_per_stake": round((c_avg or 0.0) / max(1e-9, copier_stake_frac), 4),
+                "warmup_epochs_excluded": int(eff_warmup),
             })
 
     return {
@@ -315,5 +395,6 @@ def run_whatif(
         },
         "top_validator_deltas": deltas[:top_k],
         "virtual_copier_sweep": copier_results,
+        "warmup_epochs_excluded": int(warmup_ep),
         "assumption": FIXED_BEHAVIOR_ASSUMPTION,
     }
