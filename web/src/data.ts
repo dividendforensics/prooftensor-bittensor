@@ -64,9 +64,11 @@ export interface WhatIfCase {
       copier_stake_pct: number;
       copier_avg_div_share_pct: number;
       roi_per_stake: number;
+      final_epoch_roi_per_stake?: number;
       warmup_epochs_excluded?: number;
     }>;
     warmup_epochs_excluded?: number;
+    bond_warmup_note?: string | null;
     assumption: string;
   };
 }
@@ -5024,214 +5026,6 @@ export const LINT_REPORTS: LintReport[] = [
 
 export const WHATIF_CASES: WhatIfCase[] = [
   {
-    "id": "sn74_enable_yuma3",
-    "title": "SN74: Activate Yuma3 (LiquidAlphaOn was inactive)",
-    "command": "prooftensor whatif --netuid 74 --epochs 8 --set yuma3_enabled=true --add-copier",
-    "result": {
-      "netuid": 74,
-      "epochs_count": 8,
-      "start_block": 9790233,
-      "end_block": 9792753,
-      "overrides": {
-        "yuma3_on": true
-      },
-      "original_params_start": {
-        "yuma3_on": false,
-        "liquid_alpha_on": true,
-        "kappa": 32767,
-        "bonds_moving_average": 900000,
-        "bonds_penalty": 65535,
-        "alpha_values": [
-          45875,
-          58982
-        ],
-        "alpha_sigmoid_steepness": 1000,
-        "bonds_reset_on": false,
-        "commit_reveal_enabled": false,
-        "tempo": 360,
-        "activity_cutoff": 5000,
-        "epoch_consensus": "yuma"
-      },
-      "mean_miner_turnover_l1_half": 0.0,
-      "baseline_multi_epoch_drift": {
-        "final_block": 9792753,
-        "max_div_err_pp": 0.01951,
-        "l1_half_div_err_pct": 0.02332
-      },
-      "top_validator_deltas": [
-        {
-          "hotkey": "5Gjr7VuYJC8D58d9S2iZofu7FzFvRiRjpM4zpAaDdqb1Wy6V",
-          "baseline_div_pct": 91.0962,
-          "counterfactual_div_pct": 91.4886,
-          "delta_pp": 0.3924
-        },
-        {
-          "hotkey": "5Cd4RqthELvqzs2gNEFs2neD7Di3KrxACJ7e7hgsKdL4KtAS",
-          "baseline_div_pct": 4.3097,
-          "counterfactual_div_pct": 4.1274,
-          "delta_pp": -0.1823
-        },
-        {
-          "hotkey": "5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u",
-          "baseline_div_pct": 1.4073,
-          "counterfactual_div_pct": 1.3136,
-          "delta_pp": -0.0938
-        },
-        {
-          "hotkey": "5FLoWCDovMPeH3Gv4syQSZ8TuKcMv6N27g8diDU8zJSeRv8m",
-          "baseline_div_pct": 1.5739,
-          "counterfactual_div_pct": 1.5139,
-          "delta_pp": -0.06
-        },
-        {
-          "hotkey": "5HbScNssaEfioJHXjcXdpyqo1AKnYjymidGF8opcF9rTFZdT",
-          "baseline_div_pct": 0.7549,
-          "counterfactual_div_pct": 0.725,
-          "delta_pp": -0.03
-        },
-        {
-          "hotkey": "5DqctMkKx7dQqYojkjvJhCxY8tqkEfWtJCJu3bd3K39VUiQB",
-          "baseline_div_pct": 0.6007,
-          "counterfactual_div_pct": 0.5799,
-          "delta_pp": -0.0208
-        },
-        {
-          "hotkey": "5G9hfkx9wGB1CLMT9WXkpHSAiYzjZb5o1Boyq4KAdDhjwrc5",
-          "baseline_div_pct": 0.2572,
-          "counterfactual_div_pct": 0.2516,
-          "delta_pp": -0.0056
-        }
-      ],
-      "virtual_copier_sweep": [
-        {
-          "lag_epochs": 0,
-          "copier_stake_pct": 10.0,
-          "copier_avg_div_share_pct": 10.022,
-          "roi_per_stake": 1.0022,
-          "warmup_epochs_excluded": 3
-        },
-        {
-          "lag_epochs": 1,
-          "copier_stake_pct": 10.0,
-          "copier_avg_div_share_pct": 9.9738,
-          "roi_per_stake": 0.9974,
-          "warmup_epochs_excluded": 3
-        },
-        {
-          "lag_epochs": 2,
-          "copier_stake_pct": 10.0,
-          "copier_avg_div_share_pct": 9.8115,
-          "roi_per_stake": 0.9812,
-          "warmup_epochs_excluded": 3
-        },
-        {
-          "lag_epochs": 3,
-          "copier_stake_pct": 10.0,
-          "copier_avg_div_share_pct": 9.2564,
-          "roi_per_stake": 0.9256,
-          "warmup_epochs_excluded": 3
-        }
-      ],
-      "warmup_epochs_excluded": 3,
-      "assumption": "Holds historical validator weights and stakes fixed across epochs; does not predict strategic re-optimization after a parameter change."
-    }
-  },
-  {
-    "id": "sn2_bonds_penalty_zero",
-    "title": "SN2: Lower BondsPenalty from 65535 to 0 (Yuma3 + Liquid Alpha)",
-    "command": "prooftensor whatif --netuid 2 --epochs 8 --set bonds_penalty=0 --add-copier",
-    "result": {
-      "netuid": 2,
-      "epochs_count": 8,
-      "start_block": 9790305,
-      "end_block": 9792825,
-      "overrides": {
-        "bonds_penalty": 0
-      },
-      "original_params_start": {
-        "yuma3_on": true,
-        "liquid_alpha_on": true,
-        "kappa": 32767,
-        "bonds_moving_average": 900000,
-        "bonds_penalty": 65535,
-        "alpha_values": [
-          6554,
-          65534
-        ],
-        "alpha_sigmoid_steepness": 10,
-        "bonds_reset_on": true,
-        "commit_reveal_enabled": true,
-        "tempo": 360,
-        "activity_cutoff": 5000,
-        "epoch_consensus": "yuma"
-      },
-      "mean_miner_turnover_l1_half": 0.0114,
-      "baseline_multi_epoch_drift": {
-        "final_block": 9792825,
-        "max_div_err_pp": 0.00154,
-        "l1_half_div_err_pct": 0.00197
-      },
-      "top_validator_deltas": [
-        {
-          "hotkey": "5CwL7enV3rXBRQai6nsPREhP79n72jhSFwEz7oSFiSEUsjqb",
-          "baseline_div_pct": 70.9118,
-          "counterfactual_div_pct": 70.5374,
-          "delta_pp": -0.3745
-        },
-        {
-          "hotkey": "5HKykn7m2seLxAzUoo8VHZXGwSZ1fgzmccBPftrLuNXkEKo2",
-          "baseline_div_pct": 20.5833,
-          "counterfactual_div_pct": 20.8423,
-          "delta_pp": 0.2591
-        },
-        {
-          "hotkey": "5FAC51a9Jc3BoHcpGT28Dg3qNPxPViztTB7fA1MHHdKK3gm1",
-          "baseline_div_pct": 8.4551,
-          "counterfactual_div_pct": 8.5697,
-          "delta_pp": 0.1146
-        },
-        {
-          "hotkey": "5EtUYRu7sFqs9obCrN6JSNTnAAcpk98oJ27YV2EF9gC4tvzs",
-          "baseline_div_pct": 0.0497,
-          "counterfactual_div_pct": 0.0505,
-          "delta_pp": 0.0008
-        }
-      ],
-      "virtual_copier_sweep": [
-        {
-          "lag_epochs": 0,
-          "copier_stake_pct": 10.0,
-          "copier_avg_div_share_pct": 9.8716,
-          "roi_per_stake": 0.9872,
-          "warmup_epochs_excluded": 3
-        },
-        {
-          "lag_epochs": 1,
-          "copier_stake_pct": 10.0,
-          "copier_avg_div_share_pct": 9.6502,
-          "roi_per_stake": 0.965,
-          "warmup_epochs_excluded": 3
-        },
-        {
-          "lag_epochs": 2,
-          "copier_stake_pct": 10.0,
-          "copier_avg_div_share_pct": 9.2507,
-          "roi_per_stake": 0.9251,
-          "warmup_epochs_excluded": 3
-        },
-        {
-          "lag_epochs": 3,
-          "copier_stake_pct": 10.0,
-          "copier_avg_div_share_pct": 8.3815,
-          "roi_per_stake": 0.8381,
-          "warmup_epochs_excluded": 3
-        }
-      ],
-      "warmup_epochs_excluded": 3,
-      "assumption": "Holds historical validator weights and stakes fixed across epochs; does not predict strategic re-optimization after a parameter change."
-    }
-  },
-  {
     "id": "sn28_volatile_copier_sweep",
     "title": "SN28: High-Turnover Volatile Subnet \u2014 Copier Lag Decay (lag 0 vs 1..3)",
     "command": "prooftensor whatif --netuid 28 --epochs 8 --set yuma3_enabled=true --add-copier",
@@ -5322,6 +5116,7 @@ export const WHATIF_CASES: WhatIfCase[] = [
           "copier_stake_pct": 10.0,
           "copier_avg_div_share_pct": 10.211,
           "roi_per_stake": 1.0211,
+          "final_epoch_roi_per_stake": 1.0131,
           "warmup_epochs_excluded": 3
         },
         {
@@ -5329,6 +5124,7 @@ export const WHATIF_CASES: WhatIfCase[] = [
           "copier_stake_pct": 10.0,
           "copier_avg_div_share_pct": 6.1541,
           "roi_per_stake": 0.6154,
+          "final_epoch_roi_per_stake": 0.7772,
           "warmup_epochs_excluded": 3
         },
         {
@@ -5336,6 +5132,7 @@ export const WHATIF_CASES: WhatIfCase[] = [
           "copier_stake_pct": 10.0,
           "copier_avg_div_share_pct": 5.2771,
           "roi_per_stake": 0.5277,
+          "final_epoch_roi_per_stake": 0.7146,
           "warmup_epochs_excluded": 3
         },
         {
@@ -5343,10 +5140,230 @@ export const WHATIF_CASES: WhatIfCase[] = [
           "copier_stake_pct": 10.0,
           "copier_avg_div_share_pct": 3.7244,
           "roi_per_stake": 0.3724,
+          "final_epoch_roi_per_stake": 0.5087,
           "warmup_epochs_excluded": 3
         }
       ],
       "warmup_epochs_excluded": 3,
+      "bond_warmup_note": null,
+      "assumption": "Holds historical validator weights and stakes fixed across epochs; does not predict strategic re-optimization after a parameter change."
+    }
+  },
+  {
+    "id": "sn2_bonds_penalty_zero",
+    "title": "SN2: Lower BondsPenalty from 65535 to 0 (Yuma3 + Liquid Alpha)",
+    "command": "prooftensor whatif --netuid 2 --epochs 8 --set bonds_penalty=0 --add-copier",
+    "result": {
+      "netuid": 2,
+      "epochs_count": 8,
+      "start_block": 9790305,
+      "end_block": 9792825,
+      "overrides": {
+        "bonds_penalty": 0
+      },
+      "original_params_start": {
+        "yuma3_on": true,
+        "liquid_alpha_on": true,
+        "kappa": 32767,
+        "bonds_moving_average": 900000,
+        "bonds_penalty": 65535,
+        "alpha_values": [
+          6554,
+          65534
+        ],
+        "alpha_sigmoid_steepness": 10,
+        "bonds_reset_on": true,
+        "commit_reveal_enabled": true,
+        "tempo": 360,
+        "activity_cutoff": 5000,
+        "epoch_consensus": "yuma"
+      },
+      "mean_miner_turnover_l1_half": 0.0114,
+      "baseline_multi_epoch_drift": {
+        "final_block": 9792825,
+        "max_div_err_pp": 0.00154,
+        "l1_half_div_err_pct": 0.00197
+      },
+      "top_validator_deltas": [
+        {
+          "hotkey": "5CwL7enV3rXBRQai6nsPREhP79n72jhSFwEz7oSFiSEUsjqb",
+          "baseline_div_pct": 70.9118,
+          "counterfactual_div_pct": 70.5374,
+          "delta_pp": -0.3745
+        },
+        {
+          "hotkey": "5HKykn7m2seLxAzUoo8VHZXGwSZ1fgzmccBPftrLuNXkEKo2",
+          "baseline_div_pct": 20.5833,
+          "counterfactual_div_pct": 20.8423,
+          "delta_pp": 0.2591
+        },
+        {
+          "hotkey": "5FAC51a9Jc3BoHcpGT28Dg3qNPxPViztTB7fA1MHHdKK3gm1",
+          "baseline_div_pct": 8.4551,
+          "counterfactual_div_pct": 8.5697,
+          "delta_pp": 0.1146
+        },
+        {
+          "hotkey": "5EtUYRu7sFqs9obCrN6JSNTnAAcpk98oJ27YV2EF9gC4tvzs",
+          "baseline_div_pct": 0.0497,
+          "counterfactual_div_pct": 0.0505,
+          "delta_pp": 0.0008
+        }
+      ],
+      "virtual_copier_sweep": [
+        {
+          "lag_epochs": 0,
+          "copier_stake_pct": 10.0,
+          "copier_avg_div_share_pct": 9.8716,
+          "roi_per_stake": 0.9872,
+          "final_epoch_roi_per_stake": 1.0044,
+          "warmup_epochs_excluded": 3
+        },
+        {
+          "lag_epochs": 1,
+          "copier_stake_pct": 10.0,
+          "copier_avg_div_share_pct": 9.6502,
+          "roi_per_stake": 0.965,
+          "final_epoch_roi_per_stake": 0.9856,
+          "warmup_epochs_excluded": 3
+        },
+        {
+          "lag_epochs": 2,
+          "copier_stake_pct": 10.0,
+          "copier_avg_div_share_pct": 9.2507,
+          "roi_per_stake": 0.9251,
+          "final_epoch_roi_per_stake": 0.9769,
+          "warmup_epochs_excluded": 3
+        },
+        {
+          "lag_epochs": 3,
+          "copier_stake_pct": 10.0,
+          "copier_avg_div_share_pct": 8.3815,
+          "roi_per_stake": 0.8381,
+          "final_epoch_roi_per_stake": 0.958,
+          "warmup_epochs_excluded": 3
+        }
+      ],
+      "warmup_epochs_excluded": 3,
+      "bond_warmup_note": "This subnet uses EMA bonds (bonds_moving_average > 0 or Liquid Alpha). Delayed copiers (lag >= 1) start with B0=0 after waiting `lag` epochs, so post-warmup avg ROI blends EMA bond buildup with weight staleness. Inspect final_epoch_roi_per_stake for the most converged epoch (or pass a longer window / higher --warmup-epochs).",
+      "assumption": "Holds historical validator weights and stakes fixed across epochs; does not predict strategic re-optimization after a parameter change."
+    }
+  },
+  {
+    "id": "sn74_enable_yuma3",
+    "title": "SN74: Activate Yuma3 (LiquidAlphaOn was inactive)",
+    "command": "prooftensor whatif --netuid 74 --epochs 8 --set yuma3_enabled=true --add-copier",
+    "result": {
+      "netuid": 74,
+      "epochs_count": 8,
+      "start_block": 9790233,
+      "end_block": 9792753,
+      "overrides": {
+        "yuma3_on": true
+      },
+      "original_params_start": {
+        "yuma3_on": false,
+        "liquid_alpha_on": true,
+        "kappa": 32767,
+        "bonds_moving_average": 900000,
+        "bonds_penalty": 65535,
+        "alpha_values": [
+          45875,
+          58982
+        ],
+        "alpha_sigmoid_steepness": 1000,
+        "bonds_reset_on": false,
+        "commit_reveal_enabled": false,
+        "tempo": 360,
+        "activity_cutoff": 5000,
+        "epoch_consensus": "yuma"
+      },
+      "mean_miner_turnover_l1_half": 0.0,
+      "baseline_multi_epoch_drift": {
+        "final_block": 9792753,
+        "max_div_err_pp": 0.01951,
+        "l1_half_div_err_pct": 0.02332
+      },
+      "top_validator_deltas": [
+        {
+          "hotkey": "5Gjr7VuYJC8D58d9S2iZofu7FzFvRiRjpM4zpAaDdqb1Wy6V",
+          "baseline_div_pct": 91.0962,
+          "counterfactual_div_pct": 91.4886,
+          "delta_pp": 0.3924
+        },
+        {
+          "hotkey": "5Cd4RqthELvqzs2gNEFs2neD7Di3KrxACJ7e7hgsKdL4KtAS",
+          "baseline_div_pct": 4.3097,
+          "counterfactual_div_pct": 4.1274,
+          "delta_pp": -0.1823
+        },
+        {
+          "hotkey": "5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u",
+          "baseline_div_pct": 1.4073,
+          "counterfactual_div_pct": 1.3136,
+          "delta_pp": -0.0938
+        },
+        {
+          "hotkey": "5FLoWCDovMPeH3Gv4syQSZ8TuKcMv6N27g8diDU8zJSeRv8m",
+          "baseline_div_pct": 1.5739,
+          "counterfactual_div_pct": 1.5139,
+          "delta_pp": -0.06
+        },
+        {
+          "hotkey": "5HbScNssaEfioJHXjcXdpyqo1AKnYjymidGF8opcF9rTFZdT",
+          "baseline_div_pct": 0.7549,
+          "counterfactual_div_pct": 0.725,
+          "delta_pp": -0.03
+        },
+        {
+          "hotkey": "5DqctMkKx7dQqYojkjvJhCxY8tqkEfWtJCJu3bd3K39VUiQB",
+          "baseline_div_pct": 0.6007,
+          "counterfactual_div_pct": 0.5799,
+          "delta_pp": -0.0208
+        },
+        {
+          "hotkey": "5G9hfkx9wGB1CLMT9WXkpHSAiYzjZb5o1Boyq4KAdDhjwrc5",
+          "baseline_div_pct": 0.2572,
+          "counterfactual_div_pct": 0.2516,
+          "delta_pp": -0.0056
+        }
+      ],
+      "virtual_copier_sweep": [
+        {
+          "lag_epochs": 0,
+          "copier_stake_pct": 10.0,
+          "copier_avg_div_share_pct": 10.022,
+          "roi_per_stake": 1.0022,
+          "final_epoch_roi_per_stake": 1.004,
+          "warmup_epochs_excluded": 3
+        },
+        {
+          "lag_epochs": 1,
+          "copier_stake_pct": 10.0,
+          "copier_avg_div_share_pct": 9.9738,
+          "roi_per_stake": 0.9974,
+          "final_epoch_roi_per_stake": 1.0039,
+          "warmup_epochs_excluded": 3
+        },
+        {
+          "lag_epochs": 2,
+          "copier_stake_pct": 10.0,
+          "copier_avg_div_share_pct": 9.8115,
+          "roi_per_stake": 0.9812,
+          "final_epoch_roi_per_stake": 1.0034,
+          "warmup_epochs_excluded": 3
+        },
+        {
+          "lag_epochs": 3,
+          "copier_stake_pct": 10.0,
+          "copier_avg_div_share_pct": 9.2564,
+          "roi_per_stake": 0.9256,
+          "final_epoch_roi_per_stake": 1.0019,
+          "warmup_epochs_excluded": 3
+        }
+      ],
+      "warmup_epochs_excluded": 3,
+      "bond_warmup_note": "This subnet uses EMA bonds (bonds_moving_average > 0 or Liquid Alpha). Delayed copiers (lag >= 1) start with B0=0 after waiting `lag` epochs, so post-warmup avg ROI blends EMA bond buildup with weight staleness. Inspect final_epoch_roi_per_stake for the most converged epoch (or pass a longer window / higher --warmup-epochs).",
       "assumption": "Holds historical validator weights and stakes fixed across epochs; does not predict strategic re-optimization after a parameter change."
     }
   }

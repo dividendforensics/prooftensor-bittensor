@@ -1,4 +1,4 @@
-# Mainnet Epoch Replay Report (2026-12-24, v0.4.0)
+# Mainnet Epoch Replay Report (2026-12-24, v0.4.1)
 
 - Non-root subnets attempted: **143** (replayed: **143**, RPC errors: **0**)
 - All subnets within `0.01%` max dividend error: **138 / 143** (96.5%)
@@ -16,6 +16,17 @@
 | 58 | 9792919 | 1 | null | True | False | 0.0222% | 0.0015% | 0.0427% | Null: residual child-key / `min_stake` rounding |
 | 37 | 9792790 | 1 | null | False | False | 0.0138% | 0.0011% | 0.0197% | Null: residual child-key / `min_stake` rounding |
 | 120 | 9792707 | 2 | null | False | False | 0.0107% | 0.0012% | 0.0306% | Null: residual child-key / `min_stake` rounding |
+
+## Yuma `max_inc_err > 0.10%` Outliers (Transparent Disclosure)
+
+All 132 Yuma subnets pass the `0.01%` dividend threshold (`max_div_err < 0.003%` for all four below), while four show incentive error above `0.10%` (raw snapshots not archived in repo; root cause marked uninvestigated / `추정` weighted-median tie-breaking or fixed-point rounding precision):
+
+| NetUID | Block | Max Div Err | Max Inc Err |
+| --- | --- | --- | --- |
+| 75 | 9792032 | 0.0026% | 0.2086% |
+| 13 | 9792094 | 0.0024% | 0.1407% |
+| 105 | 9792002 | 0.0009% | 0.1178% |
+| 123 | 9791984 | 0.0012% | 0.1001% |
 
 ## Full Results Table
 

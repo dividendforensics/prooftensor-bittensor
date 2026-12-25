@@ -312,15 +312,14 @@ def replay_snapshot(
         ))
 
         w = float(split_w[idx])
-        agg_chain_div += w * div_chain
         agg_replay_div += w * div_rep
         agg_chain_inc += w * inc_chain
         agg_replay_inc += w * inc_rep
 
     agg_replay_div = _norm(agg_replay_div)
-    agg_replay_inc = _norm(agg_replay_inc)
     # In Subtensor, subnet-level aggregated Dividends are written under storage_index == netuid (mech 0)
     # whenever a multi-mechanism subnet clears non-zero mechanisms.
+    # Both agg_replay_inc and agg_chain_inc are compared directly without re-normalizing u16 / 65535.
     agg_chain_div = np.asarray(snap["mechanisms"][0]["dividends"], dtype=float) / U16
     max_div_err = float(100.0 * np.abs(agg_replay_div - agg_chain_div).max()) if n else 0.0
     max_inc_err = float(100.0 * np.abs(agg_replay_inc - agg_chain_inc).max()) if n else 0.0

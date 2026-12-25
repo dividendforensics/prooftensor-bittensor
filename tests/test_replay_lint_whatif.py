@@ -289,3 +289,41 @@ def test_cli_replay_lint_whatif_and_clean_errors(capsys) -> None:
     assert cli_main(["replay", "--netuid", "0"]) == 1
     err2 = capsys.readouterr().err
     assert "ERROR:" in err2 and "Traceback" not in err2
+
+    assert cli_main(["whatif", "--from-snapshots", str(sn74_wi), "--epochs", "0"]) == 1
+    err3 = capsys.readouterr().err
+    assert "ERROR:" in err3 and "Traceback" not in err3
+
+
+def test_null_consensus_copier_exact_stake_share() -> None:
+    sn57_path = sorted(EPOCH_DIR.glob("sn57_*.json"))[0]
+    sn57 = load_snapshot(sn57_path)
+    wi = run_whatif([sn57], {}, add_copier=True, copier_stake_frac=0.10, copier_lags=(0, 1))
+    assert wi["baseline_multi_epoch_drift"]["max_div_err_pp"] < 0.01
+    assert wi["warmup_epochs_excluded"] == 0
+    assert wi["bond_warmup_note"] is None
+    for row in wi["virtual_copier_sweep"]:
+        assert abs(row["copier_avg_div_share_pct"] - 10.0) < 1e-3
+        assert abs(row["roi_per_stake"] - 1.0) < 1e-3
+        assert abs(row["final_epoch_roi_per_stake"] - 1.0) < 1e-3
+
+
+def test_whatif_bond_warmup_note_and_validation() -> None:
+    import pytest
+    from prooftensor.whatif import parse_override_pairs
+
+    with pytest.raises(ValueError, match="alpha_low"):
+        parse_override_pairs(["alpha_low=50000", "alpha_high=40000"])
+
+    sn74_eps = [load_snapshot(p) for p in sorted((WHATIF_DIR / "sn74").glob("*.json"))]
+    wi_short = run_whatif(sn74_eps[:2], {"yuma3_on": True}, add_copier=True, copier_lags=(0, 1, 2, 3))
+    assert wi_short["warmup_epochs_excluded"] == 1
+    assert wi_short["bond_warmup_note"] is not None
+
+    wi_full = run_whatif(sn74_eps, {"yuma3_on": True}, add_copier=True, copier_lags=(0, 1, 2, 3))
+    assert wi_full["bond_warmup_note"] is not None
+    assert "final_epoch_roi_per_stake" in wi_full["virtual_copier_sweep"][0]
+
+    sn28_eps = [load_snapshot(p) for p in sorted((WHATIF_DIR / "sn28").glob("*.json"))]
+    wi_sn28 = run_whatif(sn28_eps, {"yuma3_on": True}, add_copier=True, copier_lags=(0, 1, 2, 3))
+    assert wi_sn28["bond_warmup_note"] is None

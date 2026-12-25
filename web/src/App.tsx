@@ -371,7 +371,8 @@ export default function App() {
                         <th>Copier Lag</th>
                         <th>Stake%</th>
                         <th>Avg Div%</th>
-                        <th>ROI / Stake</th>
+                        <th>Avg ROI</th>
+                        <th>Final Ep ROI</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -381,12 +382,19 @@ export default function App() {
                           <td className="mono-nw">{c.copier_stake_pct.toFixed(1)}%</td>
                           <td className="mono-nw">{c.copier_avg_div_share_pct.toFixed(4)}%</td>
                           <td className="mono-nw">{c.roi_per_stake.toFixed(4)}x</td>
+                          <td className="mono-nw">{typeof c.final_epoch_roi_per_stake === "number" ? `${c.final_epoch_roi_per_stake.toFixed(4)}x` : "-"}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               </div>
+
+              {activeCase.result.bond_warmup_note && (
+                <div className="note-box" style={{ marginBottom: 10 }}>
+                  <strong>EMA Bond Warmup Note:</strong> {activeCase.result.bond_warmup_note}
+                </div>
+              )}
 
               <div className="note-box">
                 <strong>Assumption:</strong> {activeCase.result.assumption}
@@ -406,18 +414,18 @@ export default function App() {
           <pre className="code">
 {`git clone https://github.com/dividendforensics/prooftensor-bittensor.git
 cd prooftensor-bittensor
-pip install .
+pip install ".[dev]"
 
 # 1. Replay any mainnet subnet epoch (current or historical block)
-python -m prooftensor replay --netuid 2 --save-snapshot sn2.json
-python -m prooftensor replay --from-snapshot sn2.json --json
+prooftensor replay --netuid 2 --save-snapshot sn2.json
+prooftensor replay --from-snapshot sn2.json --json
 
 # 2. Lint subnet settings against chain rules (no arbitrary risk score)
-python -m prooftensor lint --netuid 74
-python -m prooftensor lint --from-snapshot tests/fixtures/epochs/sn74_*.json --json
+prooftensor lint --netuid 74
+prooftensor lint --from-snapshot tests/fixtures/epochs/sn74_*.json --json
 
 # 3. Test a setting change across real consecutive epochs + virtual weight-copier
-python -m prooftensor whatif --netuid 74 --epochs 6 --set yuma3_enabled=true --add-copier`}
+prooftensor whatif --netuid 28 --epochs 8 --set yuma3_enabled=true --add-copier`}
           </pre>
           <div className="note-box" style={{ marginTop: 12 }}>
             <strong>Attribution &amp; CI Workflow:</strong> Epoch math follows{" "}

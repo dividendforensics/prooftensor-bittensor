@@ -3,4 +3,4 @@
 
 """ProofTensor: Bittensor epoch replay, configuration linter, and counterfactual what-if simulator."""
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"

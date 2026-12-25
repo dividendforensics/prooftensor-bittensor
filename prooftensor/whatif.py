@@ -82,6 +82,8 @@ def parse_override_pairs(pairs: list[str]) -> dict[str, Any]:
             if not (lo <= iv <= hi):
                 raise ValueError(f"Override '{key}'={iv} out of allowed range [{lo}, {hi}].")
             out[canon] = iv
+    if "alpha_low" in out and "alpha_high" in out and out["alpha_low"] > out["alpha_high"]:
+        raise ValueError(f"alpha_low ({out['alpha_low']}) must be <= alpha_high ({out['alpha_high']}).")
     return out
 
 
@@ -95,6 +97,8 @@ def _apply_overrides(base_params: dict[str, Any], overrides: dict[str, Any]) -> 
             av[1] = int(v)
         else:
             p[k] = v
+    if ("alpha_low" in overrides or "alpha_high" in overrides) and av[0] > av[1]:
+        raise ValueError(f"alpha_low ({av[0]}) must be <= alpha_high ({av[1]}).")
     p["alpha_values"] = av
     return p
 
@@ -106,10 +110,10 @@ def _chain_epochs(
     copier_stake_frac: float = 0.0,
     copier_lag: int = 0,
     warmup_epochs: int = 0,
-) -> tuple[np.ndarray, np.ndarray, float | None, float]:
+) -> tuple[np.ndarray, np.ndarray, float | None, float | None, float]:
     """Chains consecutive real epochs forward across ALL mechanisms carrying B0 & prev_consensus.
 
-    Returns `(avg_div_share, final_div_share, copier_post_warmup_avg_share, miner_turnover_mean)`.
+    Returns `(avg_div_share, final_div_share, copier_post_warmup_avg_share, copier_final_div_share, miner_turnover_mean)`.
     """
     all_hotkeys: list[str] = []
     hk_to_idx: dict[str, int] = {}
@@ -231,8 +235,10 @@ def _chain_epochs(
                 lu_aug = np.concatenate([lu_local, [float(ep["epoch_block"])]])
                 reg_aug = np.concatenate([reg_local, [0.0]])
                 prev_con_aug = np.concatenate([prev_con_local, [0.0]])
+                null_base_sum = float(null_ov_local.sum()) if null_ov_local is not None else 0.0
+                copier_null = null_base_sum * (copier_stake_frac / max(1e-9, 1.0 - copier_stake_frac))
                 null_ov_aug = (
-                    np.concatenate([null_ov_local, [copier_stake_frac]])
+                    np.concatenate([null_ov_local, [copier_null]])
                     if null_ov_local is not None
                     else None
                 )
@@ -297,7 +303,8 @@ def _chain_epochs(
     mean_turnover = float(np.mean(turnovers)) if turnovers else 0.0
     avg_div = div_accum / max(1, len(epochs))
     copier_avg = (copier_accum / copier_cnt) if (add_copier and copier_cnt > 0) else None
-    return avg_div, last_div, copier_avg, mean_turnover
+    copier_final = float(last_div[copier_idx]) if add_copier else None
+    return avg_div, last_div, copier_avg, copier_final, mean_turnover
 
 
 def run_whatif(
@@ -307,6 +314,7 @@ def run_whatif(
     add_copier: bool = False,
     copier_stake_frac: float = 0.10,
     copier_lags: tuple[int, ...] = (0, 1, 2, 3),
+    warmup_epochs: int | None = None,
     top_k: int = 10,
 ) -> dict[str, Any]:
     """Executes baseline drift check, counterfactual override replay, and optional copier sweep."""
@@ -314,6 +322,8 @@ def run_whatif(
         raise ValueError("epochs must contain at least one epoch snapshot.")
     if add_copier and not (0.0 < copier_stake_frac < 1.0):
         raise ValueError(f"copier_stake_frac must be in (0, 1), got {copier_stake_frac}.")
+    if warmup_epochs is not None and not (0 <= warmup_epochs < len(epochs)):
+        raise ValueError(f"warmup_epochs must be in [0, {len(epochs) - 1}], got {warmup_epochs}.")
 
     overrides = overrides or {}
     netuid = int(epochs[0]["netuid"])
@@ -332,8 +342,8 @@ def run_whatif(
                 hk_to_idx[key] = len(all_hotkeys)
                 all_hotkeys.append(key)
 
-    base_avg, base_last, _, mean_turnover = _chain_epochs(epochs, None)
-    cf_avg, cf_last, _, _ = _chain_epochs(epochs, overrides)
+    base_avg, base_last, _, _, mean_turnover = _chain_epochs(epochs, None)
+    cf_avg, cf_last, _, _, _ = _chain_epochs(epochs, overrides)
 
     chain_last_g = np.zeros(len(all_hotkeys), dtype=float)
     last_hks = last_ep.get("hotkeys") or [f"uid:{u}" for u in range(last_n)]
@@ -358,13 +368,32 @@ def run_whatif(
     deltas.sort(key=lambda d: (-abs(d["delta_pp"]), -d["baseline_div_pct"]))
 
     max_lag = max(copier_lags) if copier_lags else 0
-    warmup_ep = max_lag if len(epochs) > max_lag else 0
+    if warmup_epochs is not None:
+        warmup_ep = int(warmup_epochs)
+    elif len(epochs) > max_lag:
+        warmup_ep = int(max_lag)
+    else:
+        warmup_ep = max(0, len(epochs) - 1)
+
+    eff_params = _apply_overrides(epochs[0]["params"], overrides)
+    has_bond_ema = (
+        str(eff_params.get("epoch_consensus", "yuma")) != "null"
+        and (int(eff_params.get("bonds_moving_average", 0)) > 0 or bool(eff_params.get("liquid_alpha_on", False)))
+    )
+    bond_warmup_note = (
+        "This subnet uses EMA bonds (bonds_moving_average > 0 or Liquid Alpha). "
+        "Delayed copiers (lag >= 1) start with B0=0 after waiting `lag` epochs, so post-warmup "
+        "avg ROI blends EMA bond buildup with weight staleness. Inspect final_epoch_roi_per_stake "
+        "for the most converged epoch (or pass a longer window / higher --warmup-epochs)."
+        if (add_copier and has_bond_ema)
+        else None
+    )
 
     copier_results: list[dict[str, Any]] = []
     if add_copier:
         for lag in copier_lags:
-            eff_warmup = warmup_ep if len(epochs) > max_lag else min(lag, max(0, len(epochs) - 1))
-            _, _, c_avg, _ = _chain_epochs(
+            eff_warmup = warmup_ep if warmup_epochs is not None or len(epochs) > max_lag else min(lag, max(0, len(epochs) - 1))
+            _, _, c_avg, c_final, _ = _chain_epochs(
                 epochs,
                 overrides,
                 copier_stake_frac=copier_stake_frac,
@@ -377,6 +406,7 @@ def run_whatif(
                 "copier_stake_pct": round(100.0 * copier_stake_frac, 2),
                 "copier_avg_div_share_pct": round(share_pct, 4),
                 "roi_per_stake": round((c_avg or 0.0) / max(1e-9, copier_stake_frac), 4),
+                "final_epoch_roi_per_stake": round((c_final or 0.0) / max(1e-9, copier_stake_frac), 4),
                 "warmup_epochs_excluded": int(eff_warmup),
             })
 
@@ -396,5 +426,6 @@ def run_whatif(
         "top_validator_deltas": deltas[:top_k],
         "virtual_copier_sweep": copier_results,
         "warmup_epochs_excluded": int(warmup_ep),
+        "bond_warmup_note": bond_warmup_note,
         "assumption": FIXED_BEHAVIOR_ASSUMPTION,
     }

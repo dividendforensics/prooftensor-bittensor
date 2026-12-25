@@ -86,6 +86,10 @@ def _cmd_lint(args: argparse.Namespace) -> int:
 
 def _cmd_whatif(args: argparse.Namespace) -> int:
     overrides = parse_override_pairs(args.set or [])
+    if args.epochs < 1:
+        raise ValueError(f"--epochs must be >= 1, got {args.epochs}.")
+    if args.warmup_epochs is not None and args.warmup_epochs < 0:
+        raise ValueError(f"--warmup-epochs must be >= 0, got {args.warmup_epochs}.")
     if args.from_snapshots:
         sdir = Path(args.from_snapshots)
         if not sdir.exists() or not sdir.is_dir():
@@ -111,6 +115,7 @@ def _cmd_whatif(args: argparse.Namespace) -> int:
         overrides,
         add_copier=args.add_copier,
         copier_stake_frac=args.copier_stake_frac,
+        warmup_epochs=args.warmup_epochs,
         top_k=args.top,
     )
     if args.json:
@@ -128,7 +133,13 @@ def _cmd_whatif(args: argparse.Namespace) -> int:
     if res["virtual_copier_sweep"]:
         print("  Virtual Weight-Copier Sweep:")
         for c in res["virtual_copier_sweep"]:
-            print(f"    lag={c['lag_epochs']}  stake={c['copier_stake_pct']:.1f}%  div_share={c['copier_avg_div_share_pct']:.4f}%  roi/stake={c['roi_per_stake']:.4f}x")
+            print(
+                f"    lag={c['lag_epochs']}  stake={c['copier_stake_pct']:.1f}%  "
+                f"div_share={c['copier_avg_div_share_pct']:.4f}%  "
+                f"avg_roi={c['roi_per_stake']:.4f}x  final_ep_roi={c['final_epoch_roi_per_stake']:.4f}x"
+            )
+        if res.get("bond_warmup_note"):
+            print(f"  NOTE                   : {res['bond_warmup_note']}")
     return 0
 
 
@@ -168,6 +179,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_wi.add_argument("--set", action="append", default=[], help="Override parameter (e.g., yuma3_enabled=true).")
     p_wi.add_argument("--add-copier", action="store_true", help="Sweep a virtual weight-copier across lags 0..3.")
     p_wi.add_argument("--copier-stake-frac", type=float, default=0.10)
+    p_wi.add_argument("--warmup-epochs", type=int, default=None, help="Override post-start warmup epochs excluded from copier avg.")
     p_wi.add_argument("--top", type=int, default=10)
     p_wi.add_argument("--json", action="store_true")
     p_wi.set_defaults(func=_cmd_whatif)

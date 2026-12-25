@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prooftensor"
-version = "0.4.0"
+version = "0.4.1"
 description = "Replay any Bittensor subnet's real epoch, lint inactive or risky settings, and simulate parameter changes before making them on-chain."
 readme = "README.md"
 license = { text = "Apache-2.0" }

@@ -39,6 +39,39 @@ const consoleErrors = [];
 const pageErrors = [];
 let desktopOverflow = false;
 let mobileOverflow = false;
+let overlapIssues = [];
+
+async function checkOverlap(page, label) {
+  return page.evaluate((tag) => {
+    const issues = [];
+    const visible = (el) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden";
+    };
+    const rectsOverlap = (a, b) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+    const btns = Array.from(document.querySelectorAll("nav button, .tabs button, .controls button")).filter(visible);
+    for (let i = 0; i < btns.length; i++) {
+      for (let j = i + 1; j < btns.length; j++) {
+        if (rectsOverlap(btns[i].getBoundingClientRect(), btns[j].getBoundingClientRect())) {
+          issues.push(`${tag}:btn(${btns[i].textContent?.trim()})x(${btns[j].textContent?.trim()})`);
+        }
+      }
+    }
+    const blocks = Array.from(document.querySelectorAll("header, nav, section, footer")).filter(visible);
+    for (let i = 0; i < blocks.length; i++) {
+      for (let j = i + 1; j < blocks.length; j++) {
+        if (blocks[i].contains(blocks[j]) || blocks[j].contains(blocks[i])) continue;
+        if (rectsOverlap(blocks[i].getBoundingClientRect(), blocks[j].getBoundingClientRect())) {
+          issues.push(`${tag}:block(${blocks[i].tagName})x(${blocks[j].tagName})`);
+        }
+      }
+    }
+    return issues;
+  }, label);
+}
 
 const browser = await chromium.launch({ headless: true });
 try {
@@ -49,18 +82,22 @@ try {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1000);
   desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  overlapIssues.push(...(await checkOverlap(page, "desktop_replay")));
   await page.screenshot({ path: path.join(qaDir, "01_desktop_replay.png"), fullPage: true });
 
   await page.getByRole("button", { name: "2. Config Linter" }).click();
   await page.waitForTimeout(400);
+  overlapIssues.push(...(await checkOverlap(page, "desktop_lint")));
   await page.screenshot({ path: path.join(qaDir, "02_desktop_lint.png"), fullPage: true });
 
   await page.getByRole("button", { name: /3\. What-If/ }).click();
   await page.waitForTimeout(400);
+  overlapIssues.push(...(await checkOverlap(page, "desktop_whatif")));
   await page.screenshot({ path: path.join(qaDir, "03_desktop_whatif.png"), fullPage: true });
 
   await page.getByRole("button", { name: /4\. CLI Quickstart/ }).click();
   await page.waitForTimeout(300);
+  overlapIssues.push(...(await checkOverlap(page, "desktop_cli")));
   await ctx.close();
 
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -69,6 +106,7 @@ try {
   await mpage.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await mpage.waitForTimeout(1000);
   mobileOverflow = await mpage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  overlapIssues.push(...(await checkOverlap(mpage, "mobile_replay")));
   await mpage.screenshot({ path: path.join(qaDir, "04_mobile_replay.png"), fullPage: true });
   await mctx.close();
 } finally {
@@ -80,12 +118,14 @@ const report = {
   CONSOLE_ERRORS: consoleErrors.length,
   PAGE_ERRORS: pageErrors.length,
   QA_OVERFLOW: desktopOverflow || mobileOverflow,
+  QA_OVERLAP_COUNT: overlapIssues.length,
+  overlap_issues: overlapIssues.slice(0, 10),
   desktop_overflow: desktopOverflow,
   mobile_overflow: mobileOverflow,
   console_error_samples: consoleErrors.slice(0, 5),
   page_error_samples: pageErrors.slice(0, 5),
 };
 console.log(JSON.stringify(report, null, 2));
-if (report.CONSOLE_ERRORS > 0 || report.PAGE_ERRORS > 0 || report.QA_OVERFLOW) {
+if (report.CONSOLE_ERRORS > 0 || report.PAGE_ERRORS > 0 || report.QA_OVERFLOW || report.QA_OVERLAP_COUNT > 0) {
   process.exit(1);
 }

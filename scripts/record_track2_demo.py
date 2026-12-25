@@ -127,8 +127,8 @@ def capture_real_cli_output() -> str:
             [py, "-m", "prooftensor", "replay", "--from-snapshot", str(ROOT / "tests" / "fixtures" / "epochs" / "sn2_9792105.json")],
         ),
         (
-            "$ python -m prooftensor replay --from-snapshot tests/fixtures/epochs/sn57_9792182.json",
-            [py, "-m", "prooftensor", "replay", "--from-snapshot", str(ROOT / "tests" / "fixtures" / "epochs" / "sn57_9792182.json")],
+            "$ python -m prooftensor replay --from-snapshot tests/fixtures/epochs/sn57_9792902.json",
+            [py, "-m", "prooftensor", "replay", "--from-snapshot", str(sorted((ROOT / "tests" / "fixtures" / "epochs").glob("sn57_*.json"))[0])],
         ),
     ]
     blocks: list[str] = []
@@ -139,7 +139,7 @@ def capture_real_cli_output() -> str:
         blocks.append(label)
         blocks.extend(lines[:8])
         blocks.append("")
-    blocks.append("$ # Full 143-subnet sweep (v0.4.0): 132/132 Yuma (100%), 138/143 total <0.01%, 0 RPC errors")
+    blocks.append("$ # Full 143-subnet sweep (v0.4.1): 132/132 Yuma (100%), 138/143 total <0.01%, 0 RPC errors")
     return "\n".join(blocks)
 
 
@@ -242,9 +242,12 @@ async def act_s4_whatif(page, dur: float, t0: float) -> float:
     await page.mouse.wheel(0, 480)
     await page.wait_for_timeout(400)
     clip_start = time.monotonic() - t0
-    await page.wait_for_timeout(int(max(2000, (dur * 0.35) * 1000)))
+    await page.wait_for_timeout(int(max(2000, (dur * 0.45) * 1000)))
+    # Switch to SN2 so viewer sees live tab switch too, then back to headline SN28
+    await page.get_by_role("button", name="SN2", exact=True).click()
+    await page.wait_for_timeout(int(max(1500, (dur * 0.25) * 1000)))
     await page.get_by_role("button", name="SN28", exact=True).click()
-    await page.wait_for_timeout(int(max(3000, (dur * 0.72) * 1000)))
+    await page.wait_for_timeout(int(max(2000, (dur * 0.40) * 1000)))
     return clip_start
 
 
@@ -331,12 +334,12 @@ async def main() -> None:
         },
         {
             "key": "s5",
-            "badge": "PROOFTENSOR v0.4.0  ·  APACHE-2.0  ·  27/27 TESTS GREEN",
-            "subtitle": "pip install .   |   Windows + Linux CI 27/27 PASS   |   github.com/dividendforensics/prooftensor-bittensor",
+            "badge": "PROOFTENSOR v0.4.1  ·  APACHE-2.0  ·  29/29 TESTS GREEN",
+            "subtitle": "pip install \".[dev]\"   |   Windows + Linux CI 29/29 PASS   |   github.com/dividendforensics/prooftensor-bittensor",
             "narration": (
-                "Install with pip install dot, run replay, lint, and what-if anywhere, "
+                "Install with pip install dot dev, run replay, lint, and what-if anywhere, "
                 "or drop the GitHub Actions workflow into your subnet repo. "
-                "Twenty-seven tests pass across Windows and Linux. ProofTensor is Apache Two Point Zero and live now."
+                "Twenty-nine tests pass across Windows and Linux. ProofTensor is Apache Two Point Zero and live now."
             ),
             "mode": "browser",
             "action": act_s5_cli,

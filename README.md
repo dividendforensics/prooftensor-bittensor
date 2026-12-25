@@ -1,4 +1,4 @@
-# ProofTensor (`v0.4.0`)
+# ProofTensor (`v0.4.1`)
 
 **Replay any Bittensor subnet's real epoch, then test a setting change before you make it on-chain.**
 
@@ -13,7 +13,7 @@ Open-source Python CLI and web inspector built for **2026 Bittensor Global Hacka
 ## Install (60-second quickstart)
 
 ```bash
-pip install "git+https://github.com/dividendforensics/prooftensor-bittensor.git@v0.4.0"
+pip install "git+https://github.com/dividendforensics/prooftensor-bittensor.git@v0.4.1"
 # or clone locally:
 git clone https://github.com/dividendforensics/prooftensor-bittensor.git
 cd prooftensor-bittensor
@@ -95,11 +95,13 @@ Full table: [`docs/MAINNET_REPLAY_REPORT.md`](docs/MAINNET_REPLAY_REPORT.md) and
 
 Each simulation replays **8 consecutive real mainnet epochs**, excludes the first **3 warmup epochs** so cold-start zeros never distort ROI, measures true same-epoch `lag=0` (`C_honest(t)`) vs delayed `lag=1..3` copying, reports **zero-override baseline drift**, and explicitly states the fixed-behavior assumption. Raw JSON: [`artifacts/whatif_case_studies.json`](artifacts/whatif_case_studies.json).
 
-| Subnet | Override & Regime | 8-Ep Baseline Drift | Mean Miner Turnover (`L1/2`) | 10% Copier ROI/Stake (`lag 0 → 1 → 2 → 3`) | Key Finding |
+| Subnet | Override & Regime | 8-Ep Baseline Drift | Mean Miner Turnover (`L1/2`) | 10% Copier Avg ROI/Stake (`lag 0 → 1 → 2 → 3`) | Key Finding |
 | --- | --- | --- | --- | --- | --- |
-| **`SN28`** *(Volatile)* | `yuma3_enabled=true` | **`0.0032 pp`** | **`0.4138`** | **`1.0211x → 0.6154x → 0.5277x → 0.3724x`** | **1-epoch lag cuts copier ROI by `-39.7%`; 3-epoch lag cuts it by `-63.5%`!** |
-| **`SN2`** *(Y3+LA)* | `bonds_penalty=0` | **`0.0015 pp`** | `0.0114` | `0.9872x → 0.9650x → 0.9251x → 0.8381x` | Top validator shifts `-0.3745 pp`; mild copier decay |
-| **`SN74`** *(LA off)* | `yuma3_enabled=true` | `0.0195 pp` | `0.0000` | `1.0022x → 0.9974x → 0.9812x → 0.9256x` | Activating Yuma3 shifts top validator `+0.3924 pp` |
+| **`SN28`** *(Volatile, `bma=0`)* | `yuma3_enabled=true` | **`0.0032 pp`** | **`0.4138`** | **`1.0211x → 0.6154x → 0.5277x → 0.3724x`** | **1-epoch lag cuts copier ROI by `-39.7%`; 3-epoch lag cuts it by `-63.5%`!** |
+| **`SN2`** *(Y3+LA)* | `bonds_penalty=0` | **`0.0015 pp`** | `0.0114` | `0.9872x → 0.9650x → 0.9251x → 0.8381x`* | Top validator shifts `-0.3745 pp`; `*`includes EMA bond warmup (`final_epoch_roi_per_stake` in JSON) |
+| **`SN74`** *(LA off)* | `yuma3_enabled=true` | `0.0195 pp` | `0.0000` | `1.0022x → 0.9974x → 0.9812x → 0.9256x`* | Activating Yuma3 shifts top validator `+0.3924 pp`; `*`zero-turnover lag gap is EMA bond warmup |
+
+> *Note on EMA bond warmup (`SN2`, `SN74`):* Delayed copiers (`lag >= 1`) start with `B0=0` after waiting `lag` epochs. On `bma > 0` or Liquid Alpha subnets, post-warmup averages blend EMA bond buildup with weight staleness — inspect `final_epoch_roi_per_stake` and `bond_warmup_note` in the JSON output (or pass `--warmup-epochs`). `SN28` has `bma=0` and zero EMA cold-start bias.
 
 ---
 
@@ -107,7 +109,7 @@ Each simulation replays **8 consecutive real mainnet epochs**, excludes the firs
 
 Copy [`.github/workflows/prooftensor-whatif.yml`](.github/workflows/prooftensor-whatif.yml) and [`examples/ci_config_change.json`](examples/ci_config_change.json) into your subnet repo to automatically run `replay`, `lint`, and `whatif` on every pull request touching subnet parameters.
 
-## Tests & Verification (`27 / 27 PASS`)
+## Tests & Verification (`29 / 29 PASS`)
 
 ```bash
 pytest tests/test_replay_lint_whatif.py -v
@@ -120,7 +122,9 @@ pytest tests/test_replay_lint_whatif.py -v
 ## Known Limitations (Honest Disclosure)
 
 - **Fixed-behavior assumption:** `whatif` holds historical validator weights and stakes fixed across epochs; it does not predict strategic re-optimization after a parameter change.
-- **5 `EpochConsensus::Null` residuals (`0.0107%–0.0916%`):** Sub-threshold stake recovery omits full `ParentKeys`/`ChildKeys` graph traversal; `SN3` falls back cleanly to `StakeWeight` when fewer than 3 non-outlier peers exist.
+- **5 `EpochConsensus::Null` dividend residuals (`0.0107%–0.0916%`):** Sub-threshold stake recovery omits full `ParentKeys`/`ChildKeys` graph traversal; `SN3` falls back cleanly to `StakeWeight` when fewer than 3 non-outlier peers exist.
+- **4 Yuma `max_inc_err > 0.10%` outliers (`SN75: 0.2086%`, `SN13: 0.1407%`, `SN105: 0.1178%`, `SN123: 0.1001%`):** All 4 match `Dividends` within `< 0.003%`. Root cause of the incentive discrepancy is uninvestigated (`추정`: weighted-median tie-breaking / fixed-point precision; full raw snapshots are not stored in the repo).
+- **EMA bond warmup on `bma > 0` / Liquid Alpha `whatif`:** Delayed copiers (`lag >= 1`) initialize `B0=0` after waiting `lag` epochs. `whatif` now emits `bond_warmup_note`, `final_epoch_roi_per_stake`, and supports `--warmup-epochs`.
 - **`BondsResetOn`:** Exposed in snapshots/linter metadata; exact intra-epoch non-active reset transitions inside `run_epoch.rs` are not yet separately toggled in `whatif`.
 - **Environment verification:** Verified on Windows 11 + Python `3.13.17` (`numpy 2.5.5`, `pytest 9.2.0`) and **Ubuntu Linux + Python `3.11.18`** via GitHub Actions CI. macOS, Firefox/Safari, and physical mobile devices are untested.
 

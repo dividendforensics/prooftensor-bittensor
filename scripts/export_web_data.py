@@ -96,9 +96,11 @@ export interface WhatIfCase {{
       copier_stake_pct: number;
       copier_avg_div_share_pct: number;
       roi_per_stake: number;
+      final_epoch_roi_per_stake?: number;
       warmup_epochs_excluded?: number;
     }}>;
     warmup_epochs_excluded?: number;
+    bond_warmup_note?: string | null;
     assumption: string;
   }};
 }}

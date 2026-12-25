@@ -53,15 +53,15 @@ def main() -> None:
     print(f"SN28: drift={cs_sn28['baseline_multi_epoch_drift']['max_div_err_pp']:.4f}pp turnover={cs_sn28['mean_miner_turnover_l1_half']:.4f} copier={[c['roi_per_stake'] for c in cs_sn28['virtual_copier_sweep']]}", flush=True)
 
     out_data = {
-        "version": "0.4.0",
+        "version": "0.4.1",
         "captured_date": time.strftime("%Y-%m-%d", time.gmtime()),
         "captured_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "cases": [
             {
-                "id": "sn74_enable_yuma3",
-                "title": "SN74: Activate Yuma3 (LiquidAlphaOn was inactive)",
-                "command": "prooftensor whatif --netuid 74 --epochs 8 --set yuma3_enabled=true --add-copier",
-                "result": cs_sn74,
+                "id": "sn28_volatile_copier_sweep",
+                "title": "SN28: High-Turnover Volatile Subnet — Copier Lag Decay (lag 0 vs 1..3)",
+                "command": "prooftensor whatif --netuid 28 --epochs 8 --set yuma3_enabled=true --add-copier",
+                "result": cs_sn28,
             },
             {
                 "id": "sn2_bonds_penalty_zero",
@@ -70,10 +70,10 @@ def main() -> None:
                 "result": cs_sn2,
             },
             {
-                "id": "sn28_volatile_copier_sweep",
-                "title": "SN28: High-Turnover Volatile Subnet — Copier Lag Decay (lag 0 vs 1..3)",
-                "command": "prooftensor whatif --netuid 28 --epochs 8 --set yuma3_enabled=true --add-copier",
-                "result": cs_sn28,
+                "id": "sn74_enable_yuma3",
+                "title": "SN74: Activate Yuma3 (LiquidAlphaOn was inactive)",
+                "command": "prooftensor whatif --netuid 74 --epochs 8 --set yuma3_enabled=true --add-copier",
+                "result": cs_sn74,
             },
         ],
     }
